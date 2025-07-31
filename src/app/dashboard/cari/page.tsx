@@ -4,8 +4,12 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PlusCircle, Search } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PlusCircle, Search, DollarSign } from "lucide-react";
 import { addMonths, format, eachMonthOfInterval, startOfMonth } from 'date-fns';
+import { useToast } from "@/hooks/use-toast";
 
 type Brand = {
   id: string;
@@ -15,14 +19,21 @@ type Brand = {
   currency: string;
 };
 
-const brands: Brand[] = [
+type Payment = {
+    description: string;
+    amount: number;
+};
+
+type PaymentData = { [key: string]: Payment[] };
+
+const initialBrands: Brand[] = [
   { id: '1', name: 'Teknoloji A.Ş.', createdAt: '2023-01-15T10:00:00Z', fee: 15000, currency: 'TRY' },
   { id: '2', name: 'Modaevi.com', createdAt: '2023-03-01T10:00:00Z', fee: 22500, currency: 'TRY' },
   { id: '3', name: 'Global Lojistik', createdAt: '2023-05-20T10:00:00Z', fee: 3200, currency: 'USD' },
   { id: '4', name: 'Lezzet Dünyası', createdAt: '2024-02-10T10:00:00Z', fee: 9800, currency: 'TRY' },
 ];
 
-const paymentData: { [key: string]: { description: string, amount: number }[] } = {
+const initialPaymentData: PaymentData = {
     '1-2024-07': [{ description: "Tam Ödeme", amount: 15000 }],
     '1-2024-06': [{ description: "Kısmi Ödeme", amount: 10000 }],
     '1-2024-05': [{ description: "Kısmi Ödeme", amount: 7500 }],
@@ -36,6 +47,11 @@ const formatCurrency = (amount: number, currency: string) => {
 
 export default function CariPage() {
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
+  const [brands, setBrands] = useState(initialBrands);
+  const [paymentData, setPaymentData] = useState<PaymentData>(initialPaymentData);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [paymentContext, setPaymentContext] = useState<{brand: Brand; month: {name: string; key: string; fee: number}} | null>(null);
+  const { toast } = useToast();
 
   const cariData = useMemo(() => {
     if (!selectedBrandId) return null;
@@ -61,6 +77,7 @@ export default function CariPage() {
 
         return {
             name: format(monthDate, 'MMMM yyyy'),
+            key: monthKey,
             borc,
             alacak,
             payments,
@@ -75,7 +92,44 @@ export default function CariPage() {
         aylar,
     }
 
-  }, [selectedBrandId]);
+  }, [selectedBrandId, brands, paymentData]);
+
+  const handleOpenPaymentModal = (brand: Brand, month: { name: string; key: string; borc: number; }) => {
+    setPaymentContext({ brand, month: { name: month.name, key: month.key, fee: month.borc } });
+    setIsPaymentModalOpen(true);
+  }
+
+  const handleAddPayment = (amount: number, description: string) => {
+    if (!paymentContext) return;
+
+    const { brand, month } = paymentContext;
+    
+    setPaymentData(prev => {
+        const newPayments = [...(prev[month.key] || []), { description, amount }];
+        return { ...prev, [month.key]: newPayments };
+    });
+
+    toast({
+        title: "Ödeme Eklendi",
+        description: `${brand.name} için ${formatCurrency(amount, brand.currency)} tutarında ödeme eklendi.`,
+    });
+  }
+
+  const handleFullPayment = (brand: Brand, month: { key: string; borc: number; }) => {
+      handleAddPayment(month.borc, "Tam Ödeme");
+  }
+  
+  const handlePaymentFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!paymentContext) return;
+    
+    const formData = new FormData(event.currentTarget);
+    const amount = Number(formData.get('amount'));
+    const description = formData.get('description') as string;
+
+    handleAddPayment(amount, description);
+    setIsPaymentModalOpen(false);
+  }
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -85,7 +139,7 @@ export default function CariPage() {
             <p className="text-gray-500">Markaların ödeme geçmişini ve bakiye durumunu takip edin.</p>
         </div>
         <div className="w-full sm:w-72">
-            <Select onValueChange={(value) => setSelectedBrandId(value)}>
+            <Select onValueChange={(value) => setSelectedBrandId(value)} value={selectedBrandId || ""}>
                 <SelectTrigger>
                     <SelectValue placeholder="Bir Marka Seçin..." />
                 </SelectTrigger>
@@ -129,12 +183,18 @@ export default function CariPage() {
                     <CardContent className="space-y-6">
                         {cariData.aylar.map((month, index) => (
                              <div key={index} className="border rounded-lg p-4">
-                                <div className="flex justify-between items-center">
+                                <div className="flex justify-between items-center gap-2">
                                     <h3 className="font-bold">{month.name}</h3>
-                                    <Button variant="outline" size="sm">
-                                        <PlusCircle className="h-4 w-4 mr-2"/>
-                                        Ödeme Ekle
-                                    </Button>
+                                    <div className="flex gap-2">
+                                        <Button variant="outline" size="sm" onClick={() => handleFullPayment(brands.find(b => b.id === selectedBrandId)!, month)}>
+                                           <DollarSign className="h-4 w-4 mr-2"/>
+                                            Tam Ödeme
+                                        </Button>
+                                        <Button variant="outline" size="sm" onClick={() => handleOpenPaymentModal(brands.find(b => b.id === selectedBrandId)!, month)}>
+                                            <PlusCircle className="h-4 w-4 mr-2"/>
+                                            Ödeme Ekle
+                                        </Button>
+                                    </div>
                                 </div>
                                 <div className="mt-2 text-sm space-y-2">
                                      <div className="flex justify-between items-center p-2 rounded bg-red-50 text-red-800">
@@ -160,6 +220,33 @@ export default function CariPage() {
              </div>
         )}
 
+       {/* Payment Modal */}
+       <Dialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{paymentContext?.brand.name} için Ödeme Ekle</DialogTitle>
+                    <DialogDescription>{paymentContext?.month.name} ayı için ödeme bilgisi girin.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handlePaymentFormSubmit}>
+                    <div className="space-y-4 py-4">
+                        <div>
+                            <Label htmlFor="amount">Tutar</Label>
+                            <Input id="amount" name="amount" type="number" required placeholder={formatCurrency(paymentContext?.month.fee ?? 0, paymentContext?.brand.currency ?? "TRY")} />
+                        </div>
+                        <div>
+                            <Label htmlFor="description">Açıklama</Label>
+                            <Input id="description" name="description" defaultValue="Kısmi Ödeme" required />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary">İptal</Button>
+                        </DialogClose>
+                        <Button type="submit">Ödemeyi Kaydet</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }
