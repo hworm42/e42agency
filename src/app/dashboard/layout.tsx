@@ -69,6 +69,7 @@ export default function DashboardLayout({
     { href: "/dashboard/cari", icon: Wallet, label: "Cari Hesap" },
     { href: "/dashboard/reminders", icon: Bell, label: "Hatırlatıcılar" },
     { href: "/dashboard/history", icon: History, label: "Geçmiş Kayıtlar" },
+    { href: "/dashboard/settings", icon: Settings, label: "Ayarlar" },
   ];
 
   const pageTitles: { [key: string]: string } = {
@@ -122,22 +123,6 @@ export default function DashboardLayout({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/dashboard/settings"}
-                tooltip="Ayarlar"
-                variant="default"
-                className="font-semibold"
-              >
-                <Link href="/dashboard/settings">
-                  <Settings className="h-6 w-6" />
-                  <span>Ayarlar</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
