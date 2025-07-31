@@ -38,7 +38,7 @@ export default function PassiveBrandsPage() {
     <div className="flex flex-col gap-6 sm:gap-8">
         <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Pasif Markalar</h1>
-            <p className="text-gray-500">Çalışma durdurulmuş veya beklemede olan markalar.</p>
+            <p className="text-gray-500 mt-1">Çalışma durdurulmuş veya beklemede olan markalar.</p>
         </div>
 
       <Tabs defaultValue="pending">
@@ -70,7 +70,7 @@ export default function PassiveBrandsPage() {
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
                                          <DropdownMenuLabel>Durumu Değiştir</DropdownMenuLabel>
-                                         <DropdownMenuItem onClick={() => router.push('/dashboard/brands/active')}>Aktif</DropdownMenuItem>
+                                         <DropdownMenuItem onClick={() => router.push('/dashboard/brands/active')}>Aktif Yap</DropdownMenuItem>
                                          <DropdownMenuItem>Kaybedildi</DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -101,7 +101,7 @@ export default function PassiveBrandsPage() {
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
                                          <DropdownMenuLabel>Durumu Değiştir</DropdownMenuLabel>
-                                         <DropdownMenuItem onClick={() => router.push('/dashboard/brands/active')}>Aktif</DropdownMenuItem>
+                                         <DropdownMenuItem onClick={() => router.push('/dashboard/brands/active')}>Aktif Yap</DropdownMenuItem>
                                          <DropdownMenuItem>Beklemede</DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>

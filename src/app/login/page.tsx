@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -19,8 +20,8 @@ import { useState } from "react";
 import { Logo } from "@/components/logo";
 
 const formSchema = z.object({
-  email: z.string().email({ message: "Invalid email address." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  email: z.string().email({ message: "Geçersiz e-posta adresi." }),
+  password: z.string().min(6, { message: "Şifre en az 6 karakter olmalıdır." }),
 });
 
 export default function LoginPage() {
@@ -40,7 +41,7 @@ export default function LoginPage() {
     try {
       await login(values.email, values.password);
     } catch (error) {
-      // Error is handled by a toast in the auth provider
+      // Hata auth provider içinde bir toast mesajı ile yönetiliyor
     } finally {
       setLoading(false);
     }
@@ -64,7 +65,7 @@ export default function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>E-posta</FormLabel>
                     <FormControl>
                       <Input placeholder="admin@example.com" {...field} />
                     </FormControl>

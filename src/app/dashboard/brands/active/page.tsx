@@ -7,13 +7,13 @@ import { Progress } from "@/components/ui/progress";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical, PlusCircle, Trash2, Edit, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { format, getMonth, getYear } from 'date-fns';
+import { format } from 'date-fns';
 
 type Brand = {
   id: number;
@@ -154,11 +154,11 @@ export default function ActiveBrandsPage() {
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Aktif Markalar</h1>
-            <p className="text-gray-500">Şu anda hizmet verilen markaların listesi.</p>
+            <p className="text-gray-500 mt-1">Şu anda hizmet verilen markaların listesi.</p>
         </div>
         <Button onClick={() => handleOpenFormModal('new')} className="shadow-md">
           <PlusCircle className="mr-2" />
-          Yeni Marka
+          Yeni Marka Ekle
         </Button>
       </div>
 
@@ -262,7 +262,7 @@ export default function ActiveBrandsPage() {
                 </div>
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <Label htmlFor="fee">Aylık Fee</Label>
+                        <Label htmlFor="fee">Aylık Ücret</Label>
                         <Input type="number" name="fee" id="fee" defaultValue={selectedBrand?.fee} required />
                     </div>
                     <div>
@@ -331,7 +331,7 @@ export default function ActiveBrandsPage() {
       <AlertDialog open={!!brandToDelete} onOpenChange={(isOpen) => !isOpen && setBrandToDelete(null)}>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>Onaylıyor misiniz?</AlertDialogTitle>
+                    <AlertDialogTitle>Onaylıyor musunuz?</AlertDialogTitle>
                     <AlertDialogDescription>
                         Bu eylem geri alınamaz. "{brandToDelete?.name}" markasını silmek istediğinizden emin misiniz?
                     </AlertDialogDescription>
@@ -345,5 +345,3 @@ export default function ActiveBrandsPage() {
     </div>
   );
 }
-
-    

@@ -12,8 +12,8 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">Dashboard</h1>
-        <p className="text-gray-500">Ajansın genel finansal durumuna hoş geldiniz.</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Dashboard</h1>
+        <p className="text-gray-500 mt-1">Ajansın genel finansal durumuna hoş geldiniz.</p>
       </div>
       <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="shadow-sm border">

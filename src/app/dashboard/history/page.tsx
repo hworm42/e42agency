@@ -7,10 +7,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Download, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 
 type BrandOption = {
-    value: number;
+    value: string;
     label: string;
 };
 
@@ -30,10 +29,10 @@ type HistoryMonth = {
 };
 
 const allBrandsForSelection: BrandOption[] = [
-    { value: 1, label: 'Teknoloji A.Ş.'},
-    { value: 2, label: 'Modaevi.com'},
-    { value: 3, label: 'Global Lojistik'},
-    { value: 4, label: 'Lezzet Dünyası'},
+    { value: "1", label: 'Teknoloji A.Ş.'},
+    { value: "2", label: 'Modaevi.com'},
+    { value: "3", label: 'Global Lojistik'},
+    { value: "4", label: 'Lezzet Dünyası'},
 ]
 
 const historyData: HistoryMonth[] = [
@@ -79,7 +78,7 @@ export default function HistoryPage() {
             ...month,
             payments: month.payments.filter(p => p.id === selectedId)
         })).filter(month => month.payments.length > 0);
-    }, [selectedBrandId]);
+    }, [selectedBrandId, historyData]);
 
     const handleExport = () => {
         if (filteredHistory.length === 0) return;
@@ -115,7 +114,7 @@ export default function HistoryPage() {
             <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Geçmiş Kayıtlar</h1>
-                    <p className="text-gray-500">Tüm zamanlardaki ödeme geçmişini görüntüleyin ve dışa aktarın.</p>
+                    <p className="text-gray-500 mt-1">Tüm zamanlardaki ödeme geçmişini görüntüleyin ve dışa aktarın.</p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
                     <div className="w-full sm:w-72">
@@ -126,7 +125,7 @@ export default function HistoryPage() {
                             <SelectContent>
                                 <SelectItem value="all">Tüm Markalar</SelectItem>
                                 {allBrandsForSelection.map(brand => (
-                                    <SelectItem key={brand.value} value={String(brand.value)}>{brand.label}</SelectItem>
+                                    <SelectItem key={brand.value} value={brand.value}>{brand.label}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>

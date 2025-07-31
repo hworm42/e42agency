@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useToast } from "@/hooks/use-toast"
+import { useToast } from "@/components/ui/use-toast";
 
 interface User {
   name: string;
@@ -40,15 +41,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async (email: string, pass: string) => {
     // Mock authentication
     if (email === 'admin@example.com' && pass === 'password') {
-      const userData: User = { name: 'Admin User', email, role: 'admin' };
+      const userData: User = { name: 'Admin Kullanıcısı', email, role: 'admin' };
       localStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);
       router.push('/dashboard');
     } else {
       toast({
         variant: "destructive",
-        title: "Login Failed",
-        description: "Invalid email or password.",
+        title: "Giriş Başarısız",
+        description: "Geçersiz e-posta veya şifre.",
       })
       throw new Error('Invalid credentials');
     }
@@ -70,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('useAuth bir AuthProvider içinde kullanılmalıdır');
   }
   return context;
 }

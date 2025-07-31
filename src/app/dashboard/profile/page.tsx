@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/components/auth-provider";
 import { Upload } from "lucide-react";
 
@@ -32,7 +32,7 @@ export default function ProfilePage() {
         }
 
         // Simulate API call
-        console.log("Password change submitted");
+        console.log("Şifre değiştirme gönderildi");
         toast({
             title: "Başarılı!",
             description: "Şifreniz başarıyla güncellendi.",
@@ -60,7 +60,7 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-8 max-w-2xl mx-auto">
             <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Profil Ayarları</h1>
-                <p className="text-gray-500">Kişisel bilgilerinizi ve şifrenizi yönetin.</p>
+                <p className="text-gray-500 mt-1">Kişisel bilgilerinizi ve şifrenizi yönetin.</p>
             </div>
 
             <Card>
@@ -70,7 +70,7 @@ export default function ProfilePage() {
                 </CardHeader>
                 <CardContent className="flex flex-col sm:flex-row items-center gap-6">
                     <Avatar className="h-24 w-24">
-                        <AvatarImage src={avatarPreview || "https://placehold.co/100x100.png"} alt="User avatar" data-ai-hint="avatar person" />
+                        <AvatarImage src={avatarPreview || "https://placehold.co/100x100.png"} alt="Kullanıcı avatarı" data-ai-hint="avatar person" />
                         <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="flex-grow">

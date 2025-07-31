@@ -8,8 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Search, DollarSign } from "lucide-react";
-import { addMonths, format, eachMonthOfInterval, startOfMonth } from 'date-fns';
-import { useToast } from "@/hooks/use-toast";
+import { eachMonthOfInterval, startOfMonth, format } from 'date-fns';
+import { useToast } from "@/components/ui/use-toast";
 
 type Brand = {
   id: string;
@@ -80,6 +80,7 @@ export default function CariPage() {
             key: monthKey,
             borc,
             alacak,
+            bakiye: borc - alacak,
             payments,
         };
     });
@@ -115,8 +116,8 @@ export default function CariPage() {
     });
   }
 
-  const handleFullPayment = (brand: Brand, month: { key: string; alacak: number; borc: number }) => {
-      const remainingAmount = month.borc - month.alacak;
+  const handleFullPayment = (brand: Brand, month: { key: string; bakiye: number; }) => {
+      const remainingAmount = month.bakiye;
       if (remainingAmount > 0) {
           const monthKey = month.key;
           setPaymentData(prev => {
@@ -147,7 +148,7 @@ export default function CariPage() {
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Cari Hesap Takibi</h1>
-            <p className="text-gray-500">Markaların ödeme geçmişini ve bakiye durumunu takip edin.</p>
+            <p className="text-gray-500 mt-1">Markaların ödeme geçmişini ve bakiye durumunu takip edin.</p>
         </div>
         <div className="w-full sm:w-72">
             <Select onValueChange={(value) => setSelectedBrandId(value)} value={selectedBrandId || ""}>
@@ -194,12 +195,12 @@ export default function CariPage() {
                     <CardContent className="space-y-6">
                         {cariData.aylar.map((month, index) => (
                              <div key={index} className="border rounded-lg p-4">
-                                <div className="flex justify-between items-center gap-2">
-                                    <h3 className="font-bold">{month.name}</h3>
+                                <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+                                    <h3 className="font-bold text-lg">{month.name}</h3>
                                     <div className="flex gap-2">
-                                        <Button variant="outline" size="sm" onClick={() => handleFullPayment(brands.find(b => b.id === selectedBrandId)!, month)} disabled={month.alacak >= month.borc}>
+                                        <Button variant="outline" size="sm" onClick={() => handleFullPayment(brands.find(b => b.id === selectedBrandId)!, month)} disabled={month.bakiye <= 0}>
                                            <DollarSign className="h-4 w-4 mr-2"/>
-                                            Tam Ödeme
+                                            Tamamını Öde
                                         </Button>
                                         <Button variant="outline" size="sm" onClick={() => handleOpenPaymentModal(brands.find(b => b.id === selectedBrandId)!, month)}>
                                             <PlusCircle className="h-4 w-4 mr-2"/>
@@ -207,7 +208,7 @@ export default function CariPage() {
                                         </Button>
                                     </div>
                                 </div>
-                                <div className="mt-2 text-sm space-y-2">
+                                <div className="mt-4 text-sm space-y-2">
                                      <div className="flex justify-between items-center p-2 rounded bg-red-50 text-red-800">
                                         <span>Aylık Hizmet Bedeli (Borç)</span>
                                         <span className="font-mono font-semibold">{formatCurrency(month.borc, cariData.currency)}</span>
@@ -221,7 +222,7 @@ export default function CariPage() {
                                     <hr className="my-1"/>
                                     <div className="flex justify-between items-center font-semibold p-2">
                                         <span>Ay Sonu Bakiyesi:</span>
-                                        <span className={ (month.borc - month.alacak) > 0 ? 'text-primary' : '' }>{formatCurrency(month.borc - month.alacak, cariData.currency)}</span>
+                                        <span className={ month.bakiye > 0 ? 'text-primary' : '' }>{formatCurrency(month.bakiye, cariData.currency)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -261,5 +262,3 @@ export default function CariPage() {
     </div>
   );
 }
-
-    

@@ -72,6 +72,7 @@ export default function DashboardLayout({
     { href: "/dashboard/cari", icon: Wallet, label: "Cari Hesap" },
     { href: "/dashboard/reminders", icon: Bell, label: "Hatırlatıcılar" },
     { href: "/dashboard/history", icon: History, label: "Geçmiş Kayıtlar" },
+    { href: "/dashboard/suggestions", icon: Lightbulb, label: "Geliştirme Önerileri" },
     { href: "/dashboard/profile", icon: User, label: "Profil" },
     { href: "/dashboard/settings", icon: Settings, label: "Ayarlar" },
   ];
@@ -83,6 +84,7 @@ export default function DashboardLayout({
     "/dashboard/cari": "Cari Hesap",
     "/dashboard/reminders": "Hatırlatıcılar",
     "/dashboard/history": "Geçmiş Kayıtlar",
+    "/dashboard/suggestions": "Geliştirme Önerileri",
     "/dashboard/profile": "Profil",
     "/dashboard/settings": "Ayarlar",
   };
@@ -96,7 +98,7 @@ export default function DashboardLayout({
   if (loading || !user) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <p>Loading...</p>
+        <p>Yükleniyor...</p>
       </div>
     );
   }

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts"
@@ -62,7 +63,7 @@ export function Overview() {
         />
         <Tooltip
             content={<CustomTooltip />}
-            cursor={{fill: 'rgba(200, 200, 200, 0.1)'}}
+            cursor={{fill: 'hsla(var(--muted), 0.5)'}}
         />
         <Bar dataKey="Geciken" stackId="a" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} barSize={12} />
         <Bar dataKey="Beklenen" stackId="a" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={12} />

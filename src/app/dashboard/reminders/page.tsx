@@ -26,7 +26,7 @@ export default function RemindersPage() {
         <div className="flex flex-col gap-8">
             <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Ödeme Hatırlatıcıları</h1>
-                <p className="text-gray-500">Geciken ve yaklaşan ödemeleri yönetin.</p>
+                <p className="text-gray-500 mt-1">Geciken ve yaklaşan ödemeleri yönetin.</p>
             </div>
             
             <Card>
@@ -40,7 +40,7 @@ export default function RemindersPage() {
                     <Table>
                         <TableBody>
                             {overduePayments.length === 0 ? (
-                                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Gecikmiş ödeme bulunmuyor.</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">Gecikmiş ödeme bulunmuyor.</TableCell></TableRow>
                             ) : (
                                 overduePayments.map(brand => (
                                     <TableRow key={brand.id}>
@@ -50,7 +50,7 @@ export default function RemindersPage() {
                                                 <span className="font-bold">{brand.name}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-muted-foreground">{`Ayın ${brand.cycleDay}. günü`}</TableCell>
+                                        <TableCell className="text-muted-foreground">{`Her ayın ${brand.cycleDay}. günü`}</TableCell>
                                         <TableCell className="text-right">
                                             <Button variant="outline" size="sm">Hatırlatma Gönder</Button>
                                         </TableCell>
@@ -73,7 +73,7 @@ export default function RemindersPage() {
                     <Table>
                         <TableBody>
                             {upcomingPayments.length === 0 ? (
-                                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Yaklaşan ödeme bulunmuyor.</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">Yaklaşan ödeme bulunmuyor.</TableCell></TableRow>
                             ) : (
                                 upcomingPayments.map(brand => (
                                     <TableRow key={brand.id}>
@@ -83,7 +83,7 @@ export default function RemindersPage() {
                                                 <span className="font-bold">{brand.name}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-muted-foreground">{`Ayın ${brand.cycleDay}. günü`}</TableCell>
+                                        <TableCell className="text-muted-foreground">{`Her ayın ${brand.cycleDay}. günü`}</TableCell>
                                         <TableCell className="text-right">
                                             <Button variant="outline" size="sm">Hatırlatma Gönder</Button>
                                         </TableCell>

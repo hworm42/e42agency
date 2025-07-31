@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Upload, Download, Image as ImageIcon } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -31,10 +31,10 @@ export default function SettingsPage() {
                 reader.onload = (event) => {
                     try {
                         const json = JSON.parse(event.target?.result as string);
-                        console.log(`Imported ${type}:`, json);
+                        console.log(`İçe Aktarılan ${type}:`, json);
                         toast({ title: "Başarılı!", description: `${type === 'content' ? 'İçerik' : 'Ayarlar'} başarıyla içe aktarıldı. (Simülasyon)` });
                     } catch (error) {
-                        console.error("Import error:", error);
+                        console.error("İçe aktarma hatası:", error);
                         toast({ variant: "destructive", title: "Hata!", description: "JSON dosyası okunurken bir hata oluştu." });
                     }
                 };
@@ -74,7 +74,7 @@ export default function SettingsPage() {
         <div className="flex flex-col gap-8">
             <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Genel Ayarlar</h1>
-                <p className="text-gray-500">Panelinizin genel ayarlarını ve otomasyonlarını yönetin.</p>
+                <p className="text-gray-500 mt-1">Panelinizin genel ayarlarını ve otomasyonlarını yönetin.</p>
             </div>
 
             <Tabs defaultValue="general">
@@ -86,7 +86,8 @@ export default function SettingsPage() {
                 <TabsContent value="general" className="mt-6">
                      <Card>
                         <CardHeader>
-                            <CardTitle>Genel Ayarlar</CardTitle>
+                            <CardTitle>Görünüm Ayarları</CardTitle>
+                            <CardDescription>Panelinizin başlığını, logosunu ve renklerini kişiselleştirin.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
                              <div>
@@ -121,7 +122,7 @@ export default function SettingsPage() {
                                 )}
                                 {logoPreview && (
                                     <div className="mt-4 p-4 border rounded-lg flex items-center justify-center bg-gray-50 max-w-[200px]">
-                                        <img src={logoPreview} alt="Logo Preview" className="max-h-20" onError={(e) => { e.currentTarget.style.display='none'; e.currentTarget.nextSibling?.classList.remove('hidden')}} />
+                                        <img src={logoPreview} alt="Logo Önizleme" className="max-h-20" onError={(e) => { e.currentTarget.style.display='none'; e.currentTarget.nextSibling?.classList.remove('hidden')}} />
                                         <div className="hidden text-muted-foreground text-center">
                                             <ImageIcon className="mx-auto h-8 w-8 mb-2"/>
                                             <p className="text-xs">Görsel yüklenemedi</p>
@@ -151,6 +152,7 @@ export default function SettingsPage() {
                         <Card>
                             <CardHeader>
                                 <CardTitle>Hatırlatma Otomasyonu</CardTitle>
+                                <CardDescription>Yaklaşan ve geciken ödemeler için otomatik e-posta hatırlatmaları ayarlayın.</CardDescription>
                             </CardHeader>
                              <CardContent className="space-y-6">
                                  <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -182,17 +184,18 @@ export default function SettingsPage() {
                          <Card>
                             <CardHeader>
                                 <CardTitle>E-posta Şablonları</CardTitle>
+                                <CardDescription>Otomatik gönderilecek e-posta metinlerini düzenleyin.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 <div>
                                     <Label htmlFor="upcomingTemplate">Yaklaşan Ödeme Mail Şablonu</Label>
-                                    <Textarea id="upcomingTemplate" rows={6} defaultValue="Merhaba {marka_adi} ekibi, Bu bir dostane hatırlatmadır. {odeme_gunu} tarihinde yapılması gereken {tutar} tutarındaki aylık hizmet bedeli ödemeniz yaklaşmaktadır." />
-                                    <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}` `{'{{tutar}}'}` `{'{{odeme_gunu}}'}`</p>
+                                    <Textarea id="upcomingTemplate" rows={6} defaultValue="Merhaba {{marka_adi}} ekibi, Bu bir dostane hatırlatmadır. {{odeme_gunu}} tarihinde yapılması gereken {{tutar}} tutarındaki aylık hizmet bedeli ödemeniz yaklaşmaktadır." />
+                                    <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}`, `{'{{tutar}}'}`, `{'{{odeme_gunu}}'}`</p>
                                 </div>
                                  <div>
                                     <Label htmlFor="overdueTemplate">Geciken Ödeme Mail Şablonu</Label>
-                                    <Textarea id="overdueTemplate" rows={6} defaultValue="Merhaba {marka_adi} ekibi, Sistemlerimizi kontrol ettiğimizde, son ödeme tarihi {gecikme_suresi} gün geçmiş olan {tutar} tutarındaki ödemenizin henüz yapılmadığını fark ettik." />
-                                     <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}` `{'{{tutar}}'}` `{'{{gecikme_suresi}}'}`</p>
+                                    <Textarea id="overdueTemplate" rows={6} defaultValue="Merhaba {{marka_adi}} ekibi, Sistemlerimizi kontrol ettiğimizde, son ödeme tarihi {{gecikme_suresi}} gün geçmiş olan {{tutar}} tutarındaki ödemenizin henüz yapılmadığını fark ettik." />
+                                     <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}`, `{'{{tutar}}'}`, `{'{{gecikme_suresi}}'}`</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -201,7 +204,7 @@ export default function SettingsPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <CardTitle>Özel SMTP Ayarları</CardTitle>
-                                        <CardDescription>E-posta gönderimleri için varsayılan sistem yerine kendi SMTP sunucunuzu kullanın.</CardDescription>
+                                        <CardDescription>E-posta gönderimleri için kendi SMTP sunucunuzu kullanın.</CardDescription>
                                     </div>
                                     <Switch checked={useCustomSmtp} onCheckedChange={setUseCustomSmtp} />
                                 </div>
@@ -209,7 +212,7 @@ export default function SettingsPage() {
                             {useCustomSmtp && (
                                 <CardContent className="space-y-4 pt-4 border-t">
                                      <div>
-                                        <Label htmlFor="smtpHost">Host</Label>
+                                        <Label htmlFor="smtpHost">Sunucu Adresi (Host)</Label>
                                         <Input id="smtpHost" placeholder="smtp.example.com" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
@@ -224,7 +227,7 @@ export default function SettingsPage() {
                                                 <SelectContent>
                                                     <SelectItem value="tls">TLS</SelectItem>
                                                     <SelectItem value="ssl">SSL</SelectItem>
-                                                    <SelectItem value="none">None</SelectItem>
+                                                    <SelectItem value="none">Hiçbiri</SelectItem>
                                                 </SelectContent>
                                             </Select>
                                         </div>
@@ -281,5 +284,3 @@ export default function SettingsPage() {
             </div>
         </div>
     );
-
-    
