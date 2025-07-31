@@ -1,12 +1,15 @@
 
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Search } from "lucide-react";
+import { Download, Search, Check, ChevronsUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 type HistoryPayment = {
     id: number;
@@ -21,6 +24,13 @@ type HistoryMonth = {
     name: string;
     payments: HistoryPayment[];
 };
+
+const allBrandsForSelection = [
+    { value: 1, label: 'Teknoloji A.Ş.'},
+    { value: 2, label: 'Modaevi.com'},
+    { value: 3, label: 'Global Lojistik'},
+    { value: 4, label: 'Lezzet Dünyası'},
+]
 
 const historyData: HistoryMonth[] = [
     {
@@ -54,12 +64,44 @@ const getStatusBadge = (status: HistoryPayment['status']) => {
 
 
 export default function HistoryPage() {
-    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedBrandIds, setSelectedBrandIds] = useState<number[]>([]);
+    const [popoverOpen, setPopoverOpen] = useState(false);
     
-    const filteredHistory = historyData.map(month => ({
-        ...month,
-        payments: month.payments.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()))
-    })).filter(month => month.payments.length > 0);
+    const filteredHistory = useMemo(() => {
+        if (selectedBrandIds.length === 0) {
+            return historyData;
+        }
+        return historyData.map(month => ({
+            ...month,
+            payments: month.payments.filter(p => selectedBrandIds.includes(p.id))
+        })).filter(month => month.payments.length > 0);
+    }, [selectedBrandIds]);
+
+    const handleExport = () => {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += ["Ay", "Marka Adı", "Hizmet", "Tutar", "Durum"].join(",") + "\r\n";
+
+        filteredHistory.forEach(month => {
+            month.payments.forEach(payment => {
+                const row = [
+                    month.name,
+                    `"${payment.name}"`,
+                    `"${payment.serviceName}"`,
+                    `"${formatCurrency(payment.fee, payment.currency)}"`,
+                    payment.status
+                ].join(",");
+                csvContent += row + "\r\n";
+            });
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "odeme_gecmisi.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
 
     return (
         <div className="flex flex-col gap-8">
@@ -69,16 +111,52 @@ export default function HistoryPage() {
                     <p className="text-gray-500">Tüm zamanlardaki ödeme geçmişini görüntüleyin ve dışa aktarın.</p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-                    <div className="relative w-full sm:w-64">
-                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Marka ara..." 
-                            className="pl-9"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <Button>
+                    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={popoverOpen}
+                                className="w-full sm:w-64 justify-between"
+                            >
+                                {selectedBrandIds.length > 0
+                                    ? `${selectedBrandIds.length} marka seçildi`
+                                    : "Marka Seç / Ara..."}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full sm:w-64 p-0">
+                            <Command>
+                                <CommandInput placeholder="Marka ara..." />
+                                <CommandEmpty>Marka bulunamadı.</CommandEmpty>
+                                <CommandGroup>
+                                    <ScrollArea className="h-48">
+                                        {allBrandsForSelection.map((brand) => (
+                                            <CommandItem
+                                                key={brand.value}
+                                                onSelect={() => {
+                                                    setSelectedBrandIds(prev => 
+                                                        prev.includes(brand.value)
+                                                            ? prev.filter(id => id !== brand.value)
+                                                            : [...prev, brand.value]
+                                                    );
+                                                }}
+                                            >
+                                                <Check
+                                                    className={cn(
+                                                        "mr-2 h-4 w-4",
+                                                        selectedBrandIds.includes(brand.value) ? "opacity-100" : "opacity-0"
+                                                    )}
+                                                />
+                                                {brand.label}
+                                            </CommandItem>
+                                        ))}
+                                    </ScrollArea>
+                                </CommandGroup>
+                            </Command>
+                        </PopoverContent>
+                    </Popover>
+                    <Button onClick={handleExport} disabled={filteredHistory.length === 0}>
                         <Download className="mr-2 h-4 w-4" />
                         CSV Aktar
                     </Button>
@@ -92,7 +170,7 @@ export default function HistoryPage() {
                             <Search className="w-12 h-12 text-gray-300" />
                         </div>
                         <h3 className="mt-2 text-lg font-medium text-gray-900">Kayıt Bulunamadı</h3>
-                        <p className="mt-1 text-sm text-gray-500">Arama kriterlerinize uygun geçmiş kayıt bulunamadı.</p>
+                        <p className="mt-1 text-sm text-gray-500">Seçili kriterlere uygun geçmiş kayıt bulunamadı.</p>
                      </Card>
                 ) : (
                     filteredHistory.map((month, index) => (

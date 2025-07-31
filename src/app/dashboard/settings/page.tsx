@@ -7,8 +7,55 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Upload, Download } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+
 
 export default function SettingsPage() {
+    const { toast } = useToast();
+    const [useCustomSmtp, setUseCustomSmtp] = useState(false);
+
+    const handleImport = (type: 'content' | 'settings') => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'application/json';
+        input.onchange = e => {
+            const file = (e.target as HTMLInputElement).files?.[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const json = JSON.parse(event.target?.result as string);
+                        console.log(`Imported ${type}:`, json);
+                        toast({ title: "Başarılı!", description: `${type === 'content' ? 'İçerik' : 'Ayarlar'} başarıyla içe aktarıldı. (Simülasyon)` });
+                    } catch (error) {
+                        console.error("Import error:", error);
+                        toast({ variant: "destructive", title: "Hata!", description: "JSON dosyası okunurken bir hata oluştu." });
+                    }
+                };
+                reader.readAsText(file);
+            }
+        };
+        input.click();
+    };
+
+    const handleExport = (type: 'content' | 'settings') => {
+        const dataToExport = type === 'content'
+            ? { brands: [], payments: [] } // Replace with actual data from state
+            : { siteTitle: "e42art - Gelişmiş Yönetim Paneli", smtp: {}, templates: {} }; // Replace with actual settings
+        
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToExport, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", `${type}_export.json`);
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+        toast({ title: "Başarılı!", description: `${type === 'content' ? 'İçerik' : 'Ayarlar'} başarıyla dışa aktarıldı.` });
+    };
+
     return (
         <div className="flex flex-col gap-8">
             <div>
@@ -16,13 +63,22 @@ export default function SettingsPage() {
                 <p className="text-gray-500">Panelinizin genel ayarlarını ve otomasyonlarını yönetin.</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                <div className="space-y-8">
-                    <Card>
+            <Tabs defaultValue="general">
+                <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="general">Genel</TabsTrigger>
+                    <TabsTrigger value="automation">Otomasyon & SMTP</TabsTrigger>
+                    <TabsTrigger value="backup">Yedekleme</TabsTrigger>
+                </TabsList>
+                <TabsContent value="general" className="mt-6">
+                     <Card>
                         <CardHeader>
-                            <CardTitle>Görsel Kimlik</CardTitle>
+                            <CardTitle>Genel Ayarlar</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-6">
+                             <div>
+                                <Label htmlFor="siteTitle">Site Başlığı</Label>
+                                <Input id="siteTitle" defaultValue="e42art - Gelişmiş Yönetim Paneli" />
+                            </div>
                             <div>
                                 <Label htmlFor="logoUrl">Logo URL</Label>
                                 <Input id="logoUrl" defaultValue="https://e42art.com/wp-content/uploads/2022/02/e42art-logo.svg" />
@@ -43,99 +99,138 @@ export default function SettingsPage() {
                             </div>
                         </CardContent>
                     </Card>
-                    <Card>
-                         <CardHeader>
-                            <CardTitle>SMTP Ayarları</CardTitle>
-                            <CardDescription>E-posta gönderimleri için SMTP sunucu bilgilerinizi girin.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                             <div>
-                                <Label htmlFor="smtpHost">Host</Label>
-                                <Input id="smtpHost" placeholder="smtp.example.com" />
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
+                </TabsContent>
+                <TabsContent value="automation" className="mt-6">
+                    <div className="space-y-8">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Hatırlatma Otomasyonu</CardTitle>
+                            </CardHeader>
+                             <CardContent className="space-y-6">
+                                 <div className="flex items-center justify-between p-4 border rounded-lg">
+                                    <Label htmlFor="automation-active" className="font-semibold text-base">Otomasyon Aktif</Label>
+                                    <Switch id="automation-active" defaultChecked />
+                                </div>
+                                 <div className="space-y-4 mt-4 pt-4 border-t">
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="enableUpcoming">Yaklaşan ödeme hatırlat</Label>
+                                        <Switch id="enableUpcoming" defaultChecked />
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="upcomingDays">X gün önce hatırlat:</Label>
+                                        <Input type="number" id="upcomingDays" defaultValue={3} className="w-20" />
+                                    </div>
+                                </div>
+                                 <div className="space-y-4 mt-4 pt-4 border-t">
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="enableOverdue">Geciken ödeme hatırlat</Label>
+                                        <Switch id="enableOverdue" defaultChecked />
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="overdueInterval">Her X günde bir hatırlat:</Label>
+                                        <Input type="number" id="overdueInterval" defaultValue={5} className="w-20" />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader>
+                                <CardTitle>E-posta Şablonları</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
                                 <div>
-                                    <Label htmlFor="smtpPort">Port</Label>
-                                    <Input type="number" id="smtpPort" defaultValue="587" />
+                                    <Label htmlFor="upcomingTemplate">Yaklaşan Ödeme Mail Şablonu</Label>
+                                    <Textarea id="upcomingTemplate" rows={6} defaultValue="Merhaba {marka_adi} ekibi, Bu bir dostane hatırlatmadır. {odeme_gunu} tarihinde yapılması gereken {tutar} tutarındaki aylık hizmet bedeli ödemeniz yaklaşmaktadır." />
+                                    <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}` `{'{{tutar}}'}` `{'{{odeme_gunu}}'}`</p>
                                 </div>
-                                <div>
-                                    <Label htmlFor="smtpEncryption">Şifreleme</Label>
-                                    <Select defaultValue="tls">
-                                        <SelectTrigger id="smtpEncryption"><SelectValue /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="tls">TLS</SelectItem>
-                                            <SelectItem value="ssl">SSL</SelectItem>
-                                            <SelectItem value="none">None</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                 <div>
+                                    <Label htmlFor="overdueTemplate">Geciken Ödeme Mail Şablonu</Label>
+                                    <Textarea id="overdueTemplate" rows={6} defaultValue="Merhaba {marka_adi} ekibi, Sistemlerimizi kontrol ettiğimizde, son ödeme tarihi {gecikme_suresi} gün geçmiş olan {tutar} tutarındaki ödemenizin henüz yapılmadığını fark ettik." />
+                                     <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}` `{'{{tutar}}'}` `{'{{gecikme_suresi}}'}`</p>
                                 </div>
-                            </div>
-                             <div>
-                                <Label htmlFor="smtpUsername">Kullanıcı Adı</Label>
-                                <Input id="smtpUsername" />
-                            </div>
-                            <div>
-                                <Label htmlFor="smtpPassword">Şifre</Label>
-                                <Input type="password" id="smtpPassword" />
-                            </div>
-                            <div className="flex justify-end pt-4 border-t">
-                                <Button>SMTP Ayarlarını Test Et</Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-                 <div className="space-y-8">
-                     <Card>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                             <CardHeader>
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <CardTitle>Özel SMTP Ayarları</CardTitle>
+                                        <CardDescription>E-posta gönderimleri için varsayılan sistem yerine kendi SMTP sunucunuzu kullanın.</CardDescription>
+                                    </div>
+                                    <Switch checked={useCustomSmtp} onCheckedChange={setUseCustomSmtp} />
+                                </div>
+                            </CardHeader>
+                            {useCustomSmtp && (
+                                <CardContent className="space-y-4 pt-4 border-t">
+                                     <div>
+                                        <Label htmlFor="smtpHost">Host</Label>
+                                        <Input id="smtpHost" placeholder="smtp.example.com" />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <Label htmlFor="smtpPort">Port</Label>
+                                            <Input type="number" id="smtpPort" defaultValue="587" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="smtpEncryption">Şifreleme</Label>
+                                            <Select defaultValue="tls">
+                                                <SelectTrigger id="smtpEncryption"><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="tls">TLS</SelectItem>
+                                                    <SelectItem value="ssl">SSL</SelectItem>
+                                                    <SelectItem value="none">None</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                     <div>
+                                        <Label htmlFor="smtpUsername">Kullanıcı Adı</Label>
+                                        <Input id="smtpUsername" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="smtpPassword">Şifre</Label>
+                                        <Input type="password" id="smtpPassword" />
+                                    </div>
+                                    <div className="flex justify-end pt-4 border-t">
+                                        <Button>SMTP Ayarlarını Test Et</Button>
+                                    </div>
+                                </CardContent>
+                            )}
+                        </Card>
+                    </div>
+                </TabsContent>
+                 <TabsContent value="backup" className="mt-6">
+                      <Card>
                         <CardHeader>
-                            <CardTitle>Hatırlatma Otomasyonu</CardTitle>
-                        </CardHeader>
-                         <CardContent className="space-y-6">
-                             <div className="flex items-center justify-between p-4 border rounded-lg">
-                                <Label htmlFor="automation-active" className="font-semibold text-base">Otomasyon Aktif</Label>
-                                <Switch id="automation-active" defaultChecked />
-                            </div>
-                             <div className="space-y-4 mt-4 pt-4 border-t">
-                                <div className="flex items-center justify-between">
-                                    <Label htmlFor="enableUpcoming">Yaklaşan ödeme hatırlat</Label>
-                                    <Switch id="enableUpcoming" defaultChecked />
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <Label htmlFor="upcomingDays">X gün önce hatırlat:</Label>
-                                    <Input type="number" id="upcomingDays" defaultValue={3} className="w-20" />
-                                </div>
-                            </div>
-                             <div className="space-y-4 mt-4 pt-4 border-t">
-                                <div className="flex items-center justify-between">
-                                    <Label htmlFor="enableOverdue">Geciken ödeme hatırlat</Label>
-                                    <Switch id="enableOverdue" defaultChecked />
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <Label htmlFor="overdueInterval">Her X günde bir hatırlat:</Label>
-                                    <Input type="number" id="overdueInterval" defaultValue={5} className="w-20" />
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>E-posta Şablonları</CardTitle>
+                            <CardTitle>İçe / Dışa Aktar</CardTitle>
+                            <CardDescription>Tüm uygulama verilerini veya ayarları bir JSON dosyası olarak yedekleyin veya geri yükleyin.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                            <div>
-                                <Label htmlFor="upcomingTemplate">Yaklaşan Ödeme Mail Şablonu</Label>
-                                <Textarea id="upcomingTemplate" rows={6} defaultValue="Merhaba {marka_adi} ekibi, Bu bir dostane hatırlatmadır. {odeme_gunu} tarihinde yapılması gereken {tutar} tutarındaki aylık hizmet bedeli ödemeniz yaklaşmaktadır." />
-                                <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}` `{'{{tutar}}'}` `{'{{odeme_gunu}}'}`</p>
+                            <div className="p-4 border rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div>
+                                    <h4 className="font-semibold">İçerik Verileri</h4>
+                                    <p className="text-sm text-muted-foreground">Tüm markaları, ödemeleri ve cari hesap bilgilerini içerir.</p>
+                                </div>
+                                <div className="flex gap-2">
+                                    <Button variant="outline" onClick={() => handleImport('content')}><Upload className="mr-2 h-4 w-4" /> İçe Aktar</Button>
+                                    <Button variant="outline" onClick={() => handleExport('content')}><Download className="mr-2 h-4 w-4" /> Dışa Aktar</Button>
+                                </div>
                             </div>
-                             <div>
-                                <Label htmlFor="overdueTemplate">Geciken Ödeme Mail Şablonu</Label>
-                                <Textarea id="overdueTemplate" rows={6} defaultValue="Merhaba {marka_adi} ekibi, Sistemlerimizi kontrol ettiğimizde, son ödeme tarihi {gecikme_suresi} gün geçmiş olan {tutar} tutarındaki ödemenizin henüz yapılmadığını fark ettik." />
-                                 <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}` `{'{{tutar}}'}` `{'{{gecikme_suresi}}'}`</p>
+                            <div className="p-4 border rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div>
+                                    <h4 className="font-semibold">Uygulama Ayarları</h4>
+                                    <p className="text-sm text-muted-foreground">Genel, otomasyon ve e-posta şablonu ayarlarını içerir.</p>
+                                </div>
+                                <div className="flex gap-2">
+                                    <Button variant="outline" onClick={() => handleImport('settings')}><Upload className="mr-2 h-4 w-4" /> İçe Aktar</Button>
+                                    <Button variant="outline" onClick={() => handleExport('settings')}><Download className="mr-2 h-4 w-4" /> Dışa Aktar</Button>
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
-                </div>
-            </div>
-             <div className="flex justify-end mt-4">
+                </TabsContent>
+            </Tabs>
+            <div className="flex justify-end mt-4">
                 <Button size="lg">Ayarları Kaydet</Button>
             </div>
         </div>
