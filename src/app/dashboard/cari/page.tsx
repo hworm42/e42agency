@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Search, DollarSign } from "lucide-react";
 import { eachMonthOfInterval, startOfMonth, format } from 'date-fns';
+import { tr } from 'date-fns/locale';
 import { useToast } from "@/components/ui/use-toast";
 
 type Brand = {
@@ -76,7 +77,7 @@ export default function CariPage() {
         totalAlacak += alacak;
 
         return {
-            name: format(monthDate, 'MMMM yyyy'),
+            name: format(monthDate, 'MMMM yyyy', { locale: tr }),
             key: monthKey,
             borc,
             alacak,
