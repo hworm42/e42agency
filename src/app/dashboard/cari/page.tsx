@@ -115,8 +115,19 @@ export default function CariPage() {
     });
   }
 
-  const handleFullPayment = (brand: Brand, month: { key: string; borc: number; }) => {
-      handleAddPayment(month.borc, "Tam Ödeme");
+  const handleFullPayment = (brand: Brand, month: { key: string; alacak: number; borc: number }) => {
+      const remainingAmount = month.borc - month.alacak;
+      if (remainingAmount > 0) {
+          const monthKey = month.key;
+          setPaymentData(prev => {
+              const newPayments = [...(prev[monthKey] || []), { description: "Tam Ödeme", amount: remainingAmount }];
+              return { ...prev, [monthKey]: newPayments };
+          });
+          toast({
+              title: "Tam Ödeme Gerçekleşti",
+              description: `${brand.name} için ${formatCurrency(remainingAmount, brand.currency)} tutarında ödeme eklendi.`,
+          });
+      }
   }
   
   const handlePaymentFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -186,7 +197,7 @@ export default function CariPage() {
                                 <div className="flex justify-between items-center gap-2">
                                     <h3 className="font-bold">{month.name}</h3>
                                     <div className="flex gap-2">
-                                        <Button variant="outline" size="sm" onClick={() => handleFullPayment(brands.find(b => b.id === selectedBrandId)!, month)}>
+                                        <Button variant="outline" size="sm" onClick={() => handleFullPayment(brands.find(b => b.id === selectedBrandId)!, month)} disabled={month.alacak >= month.borc}>
                                            <DollarSign className="h-4 w-4 mr-2"/>
                                             Tam Ödeme
                                         </Button>
