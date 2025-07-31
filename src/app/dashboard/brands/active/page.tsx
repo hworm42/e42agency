@@ -183,9 +183,9 @@ export default function ActiveBrandsPage() {
                     <AlertDialogDescription>
                         <div className="flex items-center gap-4 mt-4">
                             <AlertTriangle className="h-12 w-12 text-red-500"/>
-                            <p>
+                            <span>
                             Bu işlem geri alınamaz. {brand?.name} markasını ve ilişkili tüm verileri kalıcı olarak silmek istediğinizden emin misiniz?
-                            </p>
+                            </span>
                         </div>
                     </AlertDialogDescription>
                 </AlertDialogHeader>
