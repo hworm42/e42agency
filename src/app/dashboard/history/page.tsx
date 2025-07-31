@@ -106,7 +106,7 @@ export default function HistoryPage() {
             ...month,
             payments: month.payments.filter(p => selectedIds.includes(p.id))
         })).filter(month => month.payments.length > 0);
-    }, [selectedBrands]);
+    }, [selectedBrands, historyData]);
 
     const handleExport = () => {
         if (filteredHistory.length === 0) return;
