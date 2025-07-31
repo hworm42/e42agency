@@ -1,15 +1,19 @@
 
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Search, Check, ChevronsUpDown } from "lucide-react";
+import { Download, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+
+type BrandOption = {
+    value: number;
+    label: string;
+};
 
 type HistoryPayment = {
     id: number;
@@ -25,7 +29,7 @@ type HistoryMonth = {
     payments: HistoryPayment[];
 };
 
-const allBrandsForSelection = [
+const allBrandsForSelection: BrandOption[] = [
     { value: 1, label: 'Teknoloji A.Ş.'},
     { value: 2, label: 'Modaevi.com'},
     { value: 3, label: 'Global Lojistik'},
@@ -64,20 +68,49 @@ const getStatusBadge = (status: HistoryPayment['status']) => {
 
 
 export default function HistoryPage() {
-    const [selectedBrandIds, setSelectedBrandIds] = useState<number[]>([]);
-    const [popoverOpen, setPopoverOpen] = useState(false);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [open, setOpen] = useState(false);
+    const [selectedBrands, setSelectedBrands] = useState<BrandOption[]>([]);
+    const [inputValue, setInputValue] = useState("");
+
+    const handleUnselect = useCallback((brand: BrandOption) => {
+        setSelectedBrands(prev => prev.filter(s => s.value !== brand.value));
+    }, []);
+
+    const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+        const input = inputRef.current;
+        if (input) {
+            if (e.key === "Delete" || e.key === "Backspace") {
+                if (input.value === "") {
+                    setSelectedBrands(prev => {
+                        const newSelected = [...prev];
+                        newSelected.pop();
+                        return newSelected;
+                    });
+                }
+            }
+            if (e.key === "Escape") {
+                input.blur();
+            }
+        }
+    }, []);
     
+    const selectables = allBrandsForSelection.filter(brand => !selectedBrands.some(s => s.value === brand.value));
+
     const filteredHistory = useMemo(() => {
-        if (selectedBrandIds.length === 0) {
+        if (selectedBrands.length === 0) {
             return historyData;
         }
+        const selectedIds = selectedBrands.map(b => b.value);
         return historyData.map(month => ({
             ...month,
-            payments: month.payments.filter(p => selectedBrandIds.includes(p.id))
+            payments: month.payments.filter(p => selectedIds.includes(p.id))
         })).filter(month => month.payments.length > 0);
-    }, [selectedBrandIds]);
+    }, [selectedBrands]);
 
     const handleExport = () => {
+        if (filteredHistory.length === 0) return;
+
         let csvContent = "data:text/csv;charset=utf-8,";
         csvContent += ["Ay", "Marka Adı", "Hizmet", "Tutar", "Durum"].join(",") + "\r\n";
 
@@ -97,20 +130,12 @@ export default function HistoryPage() {
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "odeme_gecmisi.csv");
+        link.setAttribute("download", `odeme_gecmisi_${new Date().toISOString().split('T')[0]}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
     }
     
-    const toggleBrandSelection = (brandId: number) => {
-        setSelectedBrandIds(prev => 
-            prev.includes(brandId)
-                ? prev.filter(id => id !== brandId)
-                : [...prev, brandId]
-        );
-    }
-
     return (
         <div className="flex flex-col gap-8">
             <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
@@ -119,54 +144,64 @@ export default function HistoryPage() {
                     <p className="text-gray-500">Tüm zamanlardaki ödeme geçmişini görüntüleyin ve dışa aktarın.</p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-                    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-                        <PopoverTrigger asChild>
-                            <Button
-                                variant="outline"
-                                role="combobox"
-                                aria-expanded={popoverOpen}
-                                className="w-full sm:w-64 justify-between"
-                            >
-                                {selectedBrandIds.length > 0
-                                    ? `${selectedBrandIds.length} marka seçildi`
-                                    : "Marka Seç / Ara..."}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-full sm:w-64 p-0">
-                            <Command>
-                                <CommandInput placeholder="Marka ara..." />
-                                <CommandList>
-                                <CommandEmpty>Marka bulunamadı.</CommandEmpty>
-                                <CommandGroup>
-                                    <ScrollArea className="h-48">
-                                        {allBrandsForSelection.map((brand) => (
-                                            <CommandItem
-                                                key={brand.value}
-                                                onSelect={(currentValue) => {
-                                                  // This is needed to prevent the popover from closing on select.
-                                                  // The actual selection logic is in the onClick handler.
-                                                }}
-                                                value={brand.label}
-                                                className="cursor-pointer"
-                                            >
-                                                <div className="flex items-center w-full" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleBrandSelection(brand.value) }}>
-                                                <Check
-                                                    className={cn(
-                                                        "mr-2 h-4 w-4",
-                                                        selectedBrandIds.includes(brand.value) ? "opacity-100" : "opacity-0"
-                                                    )}
-                                                />
-                                                <span>{brand.label}</span>
-                                                </div>
-                                            </CommandItem>
-                                        ))}
-                                    </ScrollArea>
-                                </CommandGroup>
-                                </CommandList>
-                            </Command>
-                        </PopoverContent>
-                    </Popover>
+                     <Command onKeyDown={handleKeyDown} className="overflow-visible bg-transparent">
+                        <div className="group border border-input px-3 py-2 text-sm ring-offset-background rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+                             <div className="flex gap-1 flex-wrap">
+                                {selectedBrands.map((brand) => (
+                                    <Badge key={brand.value} variant="secondary">
+                                        {brand.label}
+                                        <button
+                                            className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                            onKeyDown={(e) => { if (e.key === "Enter") handleUnselect(brand);}}
+                                            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation();}}
+                                            onClick={() => handleUnselect(brand)}
+                                        >
+                                            <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                                        </button>
+                                    </Badge>
+                                ))}
+                                <CommandInput
+                                    ref={inputRef}
+                                    value={inputValue}
+                                    onValueChange={setInputValue}
+                                    onBlur={() => setOpen(false)}
+                                    onFocus={() => setOpen(true)}
+                                    placeholder="Filtrelemek için marka seçin..."
+                                    className="ml-2 bg-transparent outline-none placeholder:text-muted-foreground flex-1 p-0 border-0 h-auto focus-visible:ring-0"
+                                />
+                            </div>
+                        </div>
+                        <div className="relative mt-2">
+                            {open && selectables.length > 0 ? (
+                                <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in">
+                                    <CommandList>
+                                        <CommandEmpty>Marka bulunamadı.</CommandEmpty>
+                                        <CommandGroup>
+                                            <ScrollArea className="h-48">
+                                                {selectables.map((brand) => (
+                                                    <CommandItem
+                                                        key={brand.value}
+                                                        onMouseDown={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                        }}
+                                                        onSelect={(value) => {
+                                                            setInputValue("");
+                                                            setSelectedBrands(prev => [...prev, brand]);
+                                                        }}
+                                                        className={"cursor-pointer"}
+                                                    >
+                                                        {brand.label}
+                                                    </CommandItem>
+                                                ))}
+                                            </ScrollArea>
+                                        </CommandGroup>
+                                    </CommandList>
+                                </div>
+                            ) : null}
+                        </div>
+                    </Command>
+
                     <Button onClick={handleExport} disabled={filteredHistory.length === 0}>
                         <Download className="mr-2 h-4 w-4" />
                         CSV Aktar
