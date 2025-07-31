@@ -8,14 +8,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, Download } from "lucide-react";
+import { Upload, Download, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 
 export default function SettingsPage() {
     const { toast } = useToast();
     const [useCustomSmtp, setUseCustomSmtp] = useState(false);
+    const [logoSource, setLogoSource] = useState<'url' | 'upload'>('url');
+    const [logoPreview, setLogoPreview] = useState<string | null>("https://e42art.com/wp-content/uploads/2022/02/e42art-logo.svg");
 
     const handleImport = (type: 'content' | 'settings') => {
         const input = document.createElement('input');
@@ -56,6 +59,17 @@ export default function SettingsPage() {
         toast({ title: "Başarılı!", description: `${type === 'content' ? 'İçerik' : 'Ayarlar'} başarıyla dışa aktarıldı.` });
     };
 
+     const handleLogoFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setLogoPreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     return (
         <div className="flex flex-col gap-8">
             <div>
@@ -79,9 +93,41 @@ export default function SettingsPage() {
                                 <Label htmlFor="siteTitle">Site Başlığı</Label>
                                 <Input id="siteTitle" defaultValue="e42art - Gelişmiş Yönetim Paneli" />
                             </div>
-                            <div>
-                                <Label htmlFor="logoUrl">Logo URL</Label>
-                                <Input id="logoUrl" defaultValue="https://e42art.com/wp-content/uploads/2022/02/e42art-logo.svg" />
+                            <div className="space-y-4">
+                                <Label>Logo</Label>
+                                <RadioGroup defaultValue="url" onValueChange={(value: 'url' | 'upload') => setLogoSource(value)} className="flex gap-4">
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="url" id="logo-url" />
+                                        <Label htmlFor="logo-url">URL</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="upload" id="logo-upload" />
+                                        <Label htmlFor="logo-upload">Dosya Yükle</Label>
+                                    </div>
+                                </RadioGroup>
+
+                                {logoSource === 'url' ? (
+                                    <Input id="logoUrl" defaultValue={logoPreview || ""} onChange={e => setLogoPreview(e.target.value)} placeholder="https://example.com/logo.png"/>
+                                ) : (
+                                    <div className="flex items-center gap-4">
+                                         <Input id="logo-file-input" type="file" className="hidden" onChange={handleLogoFileChange} accept="image/*" />
+                                         <Button asChild variant="outline">
+                                            <Label htmlFor="logo-file-input" className="cursor-pointer">
+                                                <Upload className="mr-2 h-4 w-4"/>
+                                                Logo Seç
+                                            </Label>
+                                         </Button>
+                                    </div>
+                                )}
+                                {logoPreview && (
+                                    <div className="mt-4 p-4 border rounded-lg flex items-center justify-center bg-gray-50 max-w-[200px]">
+                                        <img src={logoPreview} alt="Logo Preview" className="max-h-20" onError={(e) => { e.currentTarget.style.display='none'; e.currentTarget.nextSibling?.classList.remove('hidden')}} />
+                                        <div className="hidden text-muted-foreground text-center">
+                                            <ImageIcon className="mx-auto h-8 w-8 mb-2"/>
+                                            <p className="text-xs">Görsel yüklenemedi</p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                                 <div>
@@ -235,4 +281,5 @@ export default function SettingsPage() {
             </div>
         </div>
     );
-}
+
+    
