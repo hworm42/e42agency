@@ -15,8 +15,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/components/auth-provider";
-import { Logo } from "@/components/logo";
 import { useState } from "react";
+import { Logo } from "@/components/logo";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -47,14 +47,14 @@ export default function LoginPage() {
   }
   
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-                <Logo className="w-10 h-10 text-primary"/>
+                <Logo />
             </div>
-          <CardTitle className="text-2xl">Admin Panel Login</CardTitle>
-          <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
+          <CardTitle className="text-2xl">Yönetim Paneli Girişi</CardTitle>
+          <CardDescription>Devam etmek için bilgilerinizi girin.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -77,7 +77,7 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>Şifre</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
@@ -86,7 +86,7 @@ export default function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
               </Button>
             </form>
           </Form>
