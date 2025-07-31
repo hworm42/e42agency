@@ -1,43 +1,81 @@
 
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PlusCircle, Search } from "lucide-react";
+import { addMonths, format, eachMonthOfInterval, startOfMonth } from 'date-fns';
 
 type Brand = {
   id: string;
   name: string;
+  createdAt: string; // ISO date string
+  fee: number;
+  currency: string;
 };
 
 const brands: Brand[] = [
-  { id: '1', name: 'Teknoloji A.Ş.' },
-  { id: '2', name: 'Modaevi.com' },
-  { id: '3', name: 'Global Lojistik' },
-  { id: '4', name: 'Lezzet Dünyası' },
+  { id: '1', name: 'Teknoloji A.Ş.', createdAt: '2023-01-15T10:00:00Z', fee: 15000, currency: 'TRY' },
+  { id: '2', name: 'Modaevi.com', createdAt: '2023-03-01T10:00:00Z', fee: 22500, currency: 'TRY' },
+  { id: '3', name: 'Global Lojistik', createdAt: '2023-05-20T10:00:00Z', fee: 3200, currency: 'USD' },
+  { id: '4', name: 'Lezzet Dünyası', createdAt: '2024-02-10T10:00:00Z', fee: 9800, currency: 'TRY' },
 ];
+
+const paymentData: { [key: string]: { description: string, amount: number }[] } = {
+    '1-2024-07': [{ description: "Tam Ödeme", amount: 15000 }],
+    '1-2024-06': [{ description: "Kısmi Ödeme", amount: 10000 }],
+    '1-2024-05': [{ description: "Kısmi Ödeme", amount: 7500 }],
+};
+
 
 const formatCurrency = (amount: number, currency: string) => {
   return new Intl.NumberFormat('tr-TR', { style: 'currency', currency, minimumFractionDigits: 0 }).format(amount);
 };
 
-const cariData = {
-    totalBorc: 87500,
-    totalAlacak: 32500,
-    bakiye: 55000,
-    currency: "TRY",
-    aylar: [
-        { name: "Temmuz 2024", borc: 15000, alacak: 15000, payments: [{ description: "Tam Ödeme", amount: 15000 }] },
-        { name: "Haziran 2024", borc: 15000, alacak: 10000, payments: [{ description: "Kısmi Ödeme", amount: 10000 }] },
-        { name: "Mayıs 2024", borc: 15000, alacak: 7500, payments: [{ description: "Kısmi Ödeme", amount: 7500 }] },
-        { name: "Nisan 2024", borc: 15000, alacak: 0, payments: [] },
-    ]
-}
-
 
 export default function CariPage() {
-  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
+  const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
+
+  const cariData = useMemo(() => {
+    if (!selectedBrandId) return null;
+    const brand = brands.find(b => b.id === selectedBrandId);
+    if (!brand) return null;
+
+    const startDate = startOfMonth(new Date(brand.createdAt));
+    const endDate = startOfMonth(new Date());
+
+    const months = eachMonthOfInterval({ start: startDate, end: endDate }).reverse();
+    
+    let totalBorc = 0;
+    let totalAlacak = 0;
+
+    const aylar = months.map(monthDate => {
+        const monthKey = `${brand.id}-${format(monthDate, 'yyyy-MM')}`;
+        const payments = paymentData[monthKey] || [];
+        const borc = brand.fee;
+        const alacak = payments.reduce((acc, p) => acc + p.amount, 0);
+
+        totalBorc += borc;
+        totalAlacak += alacak;
+
+        return {
+            name: format(monthDate, 'MMMM yyyy'),
+            borc,
+            alacak,
+            payments,
+        };
+    });
+
+    return {
+        totalBorc,
+        totalAlacak,
+        bakiye: totalBorc - totalAlacak,
+        currency: brand.currency,
+        aylar,
+    }
+
+  }, [selectedBrandId]);
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -47,7 +85,7 @@ export default function CariPage() {
             <p className="text-gray-500">Markaların ödeme geçmişini ve bakiye durumunu takip edin.</p>
         </div>
         <div className="w-full sm:w-72">
-            <Select onValueChange={(value) => setSelectedBrand(value)}>
+            <Select onValueChange={(value) => setSelectedBrandId(value)}>
                 <SelectTrigger>
                     <SelectValue placeholder="Bir Marka Seçin..." />
                 </SelectTrigger>
@@ -60,7 +98,7 @@ export default function CariPage() {
         </div>
       </div>
 
-        {!selectedBrand ? (
+        {!selectedBrandId || !cariData ? (
              <Card className="shadow-sm border text-center text-gray-500 p-12">
                 <div className="flex justify-center mb-4">
                     <Search className="w-12 h-12 text-gray-300" />
@@ -125,3 +163,5 @@ export default function CariPage() {
     </div>
   );
 }
+
+    

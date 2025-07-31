@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreVertical, PlusCircle } from "lucide-react";
+import { MoreVertical, PlusCircle, Trash2, Edit, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -25,13 +26,15 @@ type Brand = {
     email: string;
     phone: string;
   };
+  createdAt: string; // ISO date string
+  cycleDay: number;
 };
 
 const initialBrands: Brand[] = [
-  { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, currency: 'TRY', paid: 10000, color: '#3b82f6', contact: { person: 'Ahmet Yılmaz', email: 'ahmet@teknoloji.com', phone: '5551112233' } },
-  { id: 2, name: 'Modaevi.com', serviceName: 'Sosyal Medya Yönetimi', fee: 22500, currency: 'TRY', paid: 22500, color: '#ec4899', contact: { person: 'Ayşe Kaya', email: 'ayse@modaevi.com', phone: '5552223344' } },
-  { id: 3, name: 'Global Lojistik', serviceName: 'SEO Danışmanlığı', fee: 3200, currency: 'USD', paid: 0, color: '#f97316', contact: { person: 'John Doe', email: 'john@globallog.com', phone: '5553334455' } },
-  { id: 4, name: 'Lezzet Dünyası', serviceName: 'İçerik Pazarlaması', fee: 9800, currency: 'TRY', paid: 0, color: '#84cc16', contact: { person: 'Fatma Öztürk', email: 'fatma@lezzet.com', phone: '5554445566' } },
+  { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, currency: 'TRY', paid: 10000, color: '#3b82f6', contact: { person: 'Ahmet Yılmaz', email: 'ahmet@teknoloji.com', phone: '5551112233' }, createdAt: '2023-01-15T10:00:00Z', cycleDay: 5 },
+  { id: 2, name: 'Modaevi.com', serviceName: 'Sosyal Medya Yönetimi', fee: 22500, currency: 'TRY', paid: 22500, color: '#ec4899', contact: { person: 'Ayşe Kaya', email: 'ayse@modaevi.com', phone: '5552223344' }, createdAt: '2023-03-01T10:00:00Z', cycleDay: 1 },
+  { id: 3, name: 'Global Lojistik', serviceName: 'SEO Danışmanlığı', fee: 3200, currency: 'USD', paid: 0, color: '#f97316', contact: { person: 'John Doe', email: 'john@globallog.com', phone: '5553334455' }, createdAt: '2023-05-20T10:00:00Z', cycleDay: 15 },
+  { id: 4, name: 'Lezzet Dünyası', serviceName: 'İçerik Pazarlaması', fee: 9800, currency: 'TRY', paid: 0, color: '#84cc16', contact: { person: 'Fatma Öztürk', email: 'fatma@lezzet.com', phone: '5554445566' }, createdAt: '2024-02-10T10:00:00Z', cycleDay: 20 },
 ];
 
 const formatCurrency = (amount: number, currency: string) => {
@@ -41,9 +44,11 @@ const formatCurrency = (amount: number, currency: string) => {
 
 export default function ActiveBrandsPage() {
   const [brands, setBrands] = useState(initialBrands);
-  const [isNewBrandModalOpen, setIsNewBrandModalOpen] = useState(false);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
+  const [formMode, setFormMode] = useState<'new' | 'edit'>('new');
+  const [brandToDelete, setBrandToDelete] = useState<Brand | null>(null);
   const router = useRouter();
 
 
@@ -62,12 +67,55 @@ export default function ActiveBrandsPage() {
     router.push('/dashboard/cari');
   }
 
-  const handleAddNewBrand = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleOpenFormModal = (mode: 'new' | 'edit', brand?: Brand) => {
+    setFormMode(mode);
+    setSelectedBrand(brand || null);
+    setIsFormModalOpen(true);
+  }
+
+  const handleSubmitForm = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Logic to add a new brand
-    console.log('Adding new brand...');
-    setIsNewBrandModalOpen(false);
+    const formData = new FormData(event.currentTarget);
+    const newBrandData = {
+        name: formData.get('name') as string,
+        serviceName: formData.get('serviceName') as string,
+        fee: Number(formData.get('fee')),
+        currency: formData.get('currency') as "TRY" | "USD" | "EUR",
+        cycleDay: Number(formData.get('cycleDay')),
+        color: formData.get('color') as string,
+        contact: {
+            person: formData.get('contactPerson') as string,
+            email: formData.get('contactEmail') as string,
+            phone: formData.get('contactPhone') as string,
+        }
+    };
+
+    if (formMode === 'new') {
+        const newBrand: Brand = {
+            id: Date.now(),
+            ...newBrandData,
+            paid: 0,
+            createdAt: new Date().toISOString(),
+        };
+        setBrands(prev => [...prev, newBrand]);
+    } else if (selectedBrand) {
+        const updatedBrand: Brand = {
+            ...selectedBrand,
+            ...newBrandData,
+        };
+        setBrands(prev => prev.map(b => b.id === selectedBrand.id ? updatedBrand : b));
+    }
+    
+    setIsFormModalOpen(false);
+    setSelectedBrand(null);
   };
+  
+  const handleDeleteBrand = () => {
+    if (brandToDelete) {
+        setBrands(prev => prev.filter(b => b.id !== brandToDelete.id));
+        setBrandToDelete(null);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -76,7 +124,7 @@ export default function ActiveBrandsPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Aktif Markalar</h1>
             <p className="text-gray-500">Şu anda hizmet verilen markaların listesi.</p>
         </div>
-        <Button onClick={() => setIsNewBrandModalOpen(true)} className="shadow-md">
+        <Button onClick={() => handleOpenFormModal('new')} className="shadow-md">
           <PlusCircle className="mr-2" />
           Yeni Marka
         </Button>
@@ -98,11 +146,18 @@ export default function ActiveBrandsPage() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleOpenFormModal('edit', brand)}><Edit className="mr-2 h-4 w-4"/>Düzenle</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleContactClick(brand)}>İletişim Bilgileri</DropdownMenuItem>
                             <DropdownMenuSeparator />
                              <DropdownMenuLabel>Durumu Değiştir</DropdownMenuLabel>
                              <DropdownMenuItem onClick={() => router.push('/dashboard/brands/passive')}>Beklemede</DropdownMenuItem>
                              <DropdownMenuItem onClick={() => router.push('/dashboard/brands/passive')}>Kaybedildi</DropdownMenuItem>
+                             <DropdownMenuSeparator />
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-red-600" onClick={() => setBrandToDelete(brand)}>
+                                    <Trash2 className="mr-2 h-4 w-4"/>Sil
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
@@ -123,35 +178,35 @@ export default function ActiveBrandsPage() {
           </Card>
         ))}
       </div>
-       {/* New Brand Modal */}
-      <Dialog open={isNewBrandModalOpen} onOpenChange={setIsNewBrandModalOpen}>
+       {/* New/Edit Brand Modal */}
+      <Dialog open={isFormModalOpen} onOpenChange={setIsFormModalOpen}>
         <DialogContent className="sm:max-w-[625px]">
           <DialogHeader>
-            <DialogTitle>Yeni Marka Ekle</DialogTitle>
-            <DialogDescription>Yeni bir marka ve tüm detaylarını sisteme ekleyin.</DialogDescription>
+            <DialogTitle>{formMode === 'new' ? 'Yeni Marka Ekle' : 'Markayı Düzenle'}</DialogTitle>
+            <DialogDescription>{formMode === 'new' ? 'Yeni bir marka ve tüm detaylarını sisteme ekleyin.' : `${selectedBrand?.name} bilgilerini güncelleyin.`}</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleAddNewBrand}>
+          <form onSubmit={handleSubmitForm}>
             <div className="p-2 space-y-4 max-h-[70vh] overflow-y-auto">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><Label htmlFor="name">Marka Adı</Label><Input id="name" required /></div>
-                    <div><Label htmlFor="serviceName">Hizmet Adı</Label><Input id="serviceName" required /></div>
+                    <div><Label htmlFor="name">Marka Adı</Label><Input name="name" id="name" defaultValue={selectedBrand?.name} required /></div>
+                    <div><Label htmlFor="serviceName">Hizmet Adı</Label><Input name="serviceName" id="serviceName" defaultValue={selectedBrand?.serviceName} required /></div>
                 </div>
                 <div className="p-4 bg-gray-50 rounded-lg">
                     <h4 className="text-sm font-bold text-gray-600 mb-2">İletişim Bilgileri</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div><Label htmlFor="contactPerson">Yetkili Kişi</Label><Input id="contactPerson" required /></div>
-                        <div><Label htmlFor="contactEmail">E-posta</Label><Input type="email" id="contactEmail" required /></div>
-                        <div className="col-span-2"><Label htmlFor="contactPhone">Telefon</Label><Input type="tel" id="contactPhone" /></div>
+                        <div><Label htmlFor="contactPerson">Yetkili Kişi</Label><Input name="contactPerson" id="contactPerson" defaultValue={selectedBrand?.contact.person} required /></div>
+                        <div><Label htmlFor="contactEmail">E-posta</Label><Input type="email" name="contactEmail" id="contactEmail" defaultValue={selectedBrand?.contact.email} required /></div>
+                        <div className="col-span-2"><Label htmlFor="contactPhone">Telefon</Label><Input type="tel" name="contactPhone" id="contactPhone" defaultValue={selectedBrand?.contact.phone} /></div>
                     </div>
                 </div>
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <Label htmlFor="fee">Aylık Fee</Label>
-                        <Input type="number" id="fee" required />
+                        <Input type="number" name="fee" id="fee" defaultValue={selectedBrand?.fee} required />
                     </div>
                     <div>
                         <Label htmlFor="currency">Para Birimi</Label>
-                         <Select required defaultValue="TRY">
+                         <Select name="currency" required defaultValue={selectedBrand?.currency || "TRY"}>
                             <SelectTrigger id="currency">
                                 <SelectValue placeholder="Seçiniz" />
                             </SelectTrigger>
@@ -166,11 +221,11 @@ export default function ActiveBrandsPage() {
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <Label htmlFor="cycleDay">Ödeme Günü (1-31)</Label>
-                        <Input type="number" id="cycleDay" min="1" max="31" required />
+                        <Input type="number" name="cycleDay" id="cycleDay" min="1" max="31" defaultValue={selectedBrand?.cycleDay} required />
                     </div>
                     <div>
                         <Label htmlFor="color">Marka Rengi</Label>
-                        <Input type="color" id="color" defaultValue="#e50023" required className="h-10"/>
+                        <Input type="color" name="color" id="color" defaultValue={selectedBrand?.color || "#e50023"} required className="h-10"/>
                     </div>
                 </div>
             </div>
@@ -178,7 +233,7 @@ export default function ActiveBrandsPage() {
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">İptal</Button>
                 </DialogClose>
-                <Button type="submit">Markayı Kaydet</Button>
+                <Button type="submit">Kaydet</Button>
             </DialogFooter>
            </form>
         </DialogContent>
@@ -210,6 +265,29 @@ export default function ActiveBrandsPage() {
             </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+       <AlertDialog open={!!brandToDelete} onOpenChange={(isOpen) => !isOpen && setBrandToDelete(null)}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Markayı Silmek Üzeresiniz</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        <div className="flex items-center gap-4 mt-4">
+                            <AlertTriangle className="h-12 w-12 text-red-500"/>
+                            <p>
+                            Bu işlem geri alınamaz. {brandToDelete?.name} markasını ve ilişkili tüm verileri kalıcı olarak silmek istediğinizden emin misiniz?
+                            </p>
+                        </div>
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setBrandToDelete(null)}>İptal</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteBrand} className="bg-red-600 hover:bg-red-700">Evet, Sil</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+       </AlertDialog>
     </div>
   );
 }
+
+    
