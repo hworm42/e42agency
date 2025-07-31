@@ -72,7 +72,6 @@ export default function DashboardLayout({
     { href: "/dashboard/reminders", icon: Bell, label: "Hatırlatıcılar" },
     { href: "/dashboard/history", icon: History, label: "Geçmiş Kayıtlar" },
     { href: "/dashboard/settings", icon: Settings, label: "Ayarlar" },
-    { href: "/dashboard/suggestions", icon: Lightbulb, label: "Geliştirme Önerileri" },
   ];
 
   const pageTitles: { [key: string]: string } = {
@@ -83,7 +82,6 @@ export default function DashboardLayout({
     "/dashboard/reminders": "Hatırlatıcılar",
     "/dashboard/history": "Geçmiş Kayıtlar",
     "/dashboard/settings": "Ayarlar",
-    "/dashboard/suggestions": "Geliştirme Önerileri",
   };
 
   const getPageTitle = () => {
