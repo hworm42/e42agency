@@ -52,13 +52,13 @@ export default function DashboardPage() {
        <Card className="shadow-sm border">
         <CardHeader className="p-4 sm:p-6">
           <CardTitle className="font-bold text-gray-800">Bu Ayki Ödeme Akışı</CardTitle>
-           <CardDescription>
+           <div className="text-sm text-muted-foreground">
             <div className="flex flex-wrap items-center gap-4 text-xs mt-4">
               <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-primary"></div>Geciken</div>
               <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-blue-500"></div>Beklenen</div>
               <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-green-500"></div>Ödenen</div>
             </div>
-           </CardDescription>
+           </div>
         </CardHeader>
         <CardContent className="p-4 sm:p-6 pt-0">
           <Overview />
