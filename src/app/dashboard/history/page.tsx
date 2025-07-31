@@ -106,7 +106,7 @@ export default function HistoryPage() {
             ...month,
             payments: month.payments.filter(p => selectedIds.includes(p.id))
         })).filter(month => month.payments.length > 0);
-    }, [selectedBrands, historyData]);
+    }, [selectedBrands]);
 
     const handleExport = () => {
         if (filteredHistory.length === 0) return;
@@ -185,9 +185,15 @@ export default function HistoryPage() {
                                                             e.preventDefault();
                                                             e.stopPropagation();
                                                         }}
-                                                        onSelect={(value) => {
+                                                        onSelect={(currentValue) => {
                                                             setInputValue("");
-                                                            setSelectedBrands(prev => [...prev, brand]);
+                                                            setSelectedBrands(prev => {
+                                                                const brandToAdd = allBrandsForSelection.find(b => b.label.toLowerCase() === currentValue);
+                                                                if(brandToAdd && !prev.some(b => b.value === brandToAdd.value)) {
+                                                                    return [...prev, brandToAdd];
+                                                                }
+                                                                return prev;
+                                                            });
                                                         }}
                                                         className={"cursor-pointer"}
                                                     >
