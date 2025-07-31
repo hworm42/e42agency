@@ -28,6 +28,7 @@ import {
   Building,
   Building2,
   Lightbulb,
+  User,
 } from "lucide-react";
 
 function Logo() {
@@ -71,6 +72,7 @@ export default function DashboardLayout({
     { href: "/dashboard/cari", icon: Wallet, label: "Cari Hesap" },
     { href: "/dashboard/reminders", icon: Bell, label: "Hatırlatıcılar" },
     { href: "/dashboard/history", icon: History, label: "Geçmiş Kayıtlar" },
+    { href: "/dashboard/profile", icon: User, label: "Profil" },
     { href: "/dashboard/settings", icon: Settings, label: "Ayarlar" },
   ];
 
@@ -81,11 +83,14 @@ export default function DashboardLayout({
     "/dashboard/cari": "Cari Hesap",
     "/dashboard/reminders": "Hatırlatıcılar",
     "/dashboard/history": "Geçmiş Kayıtlar",
+    "/dashboard/profile": "Profil",
     "/dashboard/settings": "Ayarlar",
   };
 
   const getPageTitle = () => {
-    return pageTitles[pathname] || "Dashboard";
+    // For dynamic routes like /dashboard/brands/[id], find the base path
+    const basePath = Object.keys(pageTitles).find(p => pathname.startsWith(p) && p !== '/dashboard') || '/dashboard';
+    return pageTitles[pathname] || pageTitles[basePath] || "Dashboard";
   };
   
   if (loading || !user) {
@@ -110,7 +115,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                   variant="default"
                   className="font-semibold"
