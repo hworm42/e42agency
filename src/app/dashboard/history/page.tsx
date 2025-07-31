@@ -19,6 +19,7 @@ type HistoryPayment = {
     name: string;
     serviceName: string;
     fee: number;
+    paid: number;
     currency: string;
     status: 'paid' | 'partial' | 'pending';
 };
@@ -39,16 +40,16 @@ const historyData: HistoryMonth[] = [
     {
         name: "Temmuz 2024",
         payments: [
-            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, currency: 'TRY', status: 'partial' },
-            { id: 2, name: 'Modaevi.com', serviceName: 'Sosyal Medya Yönetimi', fee: 22500, currency: 'TRY', status: 'paid' },
+            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, paid: 10000, currency: 'TRY', status: 'partial' },
+            { id: 2, name: 'Modaevi.com', serviceName: 'Sosyal Medya Yönetimi', fee: 22500, paid: 22500, currency: 'TRY', status: 'paid' },
         ]
     },
     {
         name: "Haziran 2024",
         payments: [
-            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, currency: 'TRY', status: 'paid' },
-            { id: 3, name: 'Global Lojistik', serviceName: 'SEO Danışmanlığı', fee: 3200, currency: 'USD', status: 'pending' },
-            { id: 4, name: 'Lezzet Dünyası', serviceName: 'İçerik Pazarlaması', fee: 9800, currency: 'TRY', status: 'paid' },
+            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, paid: 15000, currency: 'TRY', status: 'paid' },
+            { id: 3, name: 'Global Lojistik', serviceName: 'SEO Danışmanlığı', fee: 3200, paid: 0, currency: 'USD', status: 'pending' },
+            { id: 4, name: 'Lezzet Dünyası', serviceName: 'İçerik Pazarlaması', fee: 9800, paid: 9800, currency: 'TRY', status: 'paid' },
         ]
     }
 ];
@@ -84,7 +85,7 @@ export default function HistoryPage() {
         if (filteredHistory.length === 0) return;
 
         let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += ["Ay", "Marka Adı", "Hizmet", "Tutar", "Durum"].join(",") + "\r\n";
+        csvContent += ["Ay", "Marka Adı", "Hizmet", "Tutar", "Ödenen", "Durum"].join(",") + "\r\n";
 
         filteredHistory.forEach(month => {
             month.payments.forEach(payment => {
@@ -93,6 +94,7 @@ export default function HistoryPage() {
                     `"${payment.name}"`,
                     `"${payment.serviceName}"`,
                     `"${formatCurrency(payment.fee, payment.currency)}"`,
+                    `"${formatCurrency(payment.paid, payment.currency)}"`,
                     payment.status
                 ].join(",");
                 csvContent += row + "\r\n";
@@ -159,6 +161,7 @@ export default function HistoryPage() {
                                             <TableHead>Marka Adı</TableHead>
                                             <TableHead>Hizmet</TableHead>
                                             <TableHead>Tutar</TableHead>
+                                            <TableHead>Ödenen</TableHead>
                                             <TableHead>Durum</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -168,6 +171,7 @@ export default function HistoryPage() {
                                                 <TableCell className="font-bold">{payment.name}</TableCell>
                                                 <TableCell className="text-muted-foreground">{payment.serviceName}</TableCell>
                                                 <TableCell>{formatCurrency(payment.fee, payment.currency)}</TableCell>
+                                                <TableCell className="text-green-600 font-semibold">{formatCurrency(payment.paid, payment.currency)}</TableCell>
                                                 <TableCell>{getStatusBadge(payment.status)}</TableCell>
                                             </TableRow>
                                         ))}
