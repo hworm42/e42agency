@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Download, Search, Check, ChevronsUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
@@ -102,6 +102,14 @@ export default function HistoryPage() {
         link.click();
         document.body.removeChild(link);
     }
+    
+    const toggleBrandSelection = (brandId: number) => {
+        setSelectedBrandIds(prev => 
+            prev.includes(brandId)
+                ? prev.filter(id => id !== brandId)
+                : [...prev, brandId]
+        );
+    }
 
     return (
         <div className="flex flex-col gap-8">
@@ -128,31 +136,34 @@ export default function HistoryPage() {
                         <PopoverContent className="w-full sm:w-64 p-0">
                             <Command>
                                 <CommandInput placeholder="Marka ara..." />
+                                <CommandList>
                                 <CommandEmpty>Marka bulunamadı.</CommandEmpty>
                                 <CommandGroup>
                                     <ScrollArea className="h-48">
                                         {allBrandsForSelection.map((brand) => (
                                             <CommandItem
                                                 key={brand.value}
-                                                onSelect={() => {
-                                                    setSelectedBrandIds(prev => 
-                                                        prev.includes(brand.value)
-                                                            ? prev.filter(id => id !== brand.value)
-                                                            : [...prev, brand.value]
-                                                    );
+                                                onSelect={(currentValue) => {
+                                                  // This is needed to prevent the popover from closing on select.
+                                                  // The actual selection logic is in the onClick handler.
                                                 }}
+                                                value={brand.label}
+                                                className="cursor-pointer"
                                             >
+                                                <div className="flex items-center w-full" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleBrandSelection(brand.value) }}>
                                                 <Check
                                                     className={cn(
                                                         "mr-2 h-4 w-4",
                                                         selectedBrandIds.includes(brand.value) ? "opacity-100" : "opacity-0"
                                                     )}
                                                 />
-                                                {brand.label}
+                                                <span>{brand.label}</span>
+                                                </div>
                                             </CommandItem>
                                         ))}
                                     </ScrollArea>
                                 </CommandGroup>
+                                </CommandList>
                             </Command>
                         </PopoverContent>
                     </Popover>
