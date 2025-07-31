@@ -70,7 +70,7 @@ export default function HistoryPage() {
     const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
 
     const filteredHistory = useMemo(() => {
-        if (!selectedBrandId) {
+        if (!selectedBrandId || selectedBrandId === "all") {
             return historyData;
         }
         const selectedId = parseInt(selectedBrandId, 10);
@@ -117,12 +117,12 @@ export default function HistoryPage() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
                     <div className="w-full sm:w-72">
-                         <Select onValueChange={(value) => setSelectedBrandId(value)} value={selectedBrandId || ""}>
+                         <Select onValueChange={(value) => setSelectedBrandId(value === "all" ? null : value)} value={selectedBrandId || "all"}>
                             <SelectTrigger>
                                 <SelectValue placeholder="Bir Marka Filtrele..." />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="">Tüm Markalar</SelectItem>
+                                <SelectItem value="all">Tüm Markalar</SelectItem>
                                 {allBrandsForSelection.map(brand => (
                                     <SelectItem key={brand.value} value={String(brand.value)}>{brand.label}</SelectItem>
                                 ))}
