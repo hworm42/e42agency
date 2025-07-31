@@ -164,9 +164,17 @@ export default function SettingsPage() {
                                         <Label htmlFor="enableUpcoming">Yaklaşan ödeme hatırlat</Label>
                                         <Switch id="enableUpcoming" defaultChecked />
                                     </div>
+                                     <div className="flex items-center justify-between">
+                                        <Label htmlFor="upcomingStartDays">X gün kala hatırlatmaya başla:</Label>
+                                        <Input type="number" id="upcomingStartDays" defaultValue={3} className="w-20" />
+                                    </div>
                                     <div className="flex items-center justify-between">
-                                        <Label htmlFor="upcomingDays">X gün önce hatırlat:</Label>
-                                        <Input type="number" id="upcomingDays" defaultValue={3} className="w-20" />
+                                        <Label htmlFor="upcomingInterval">Her X günde bir hatırlat:</Label>
+                                        <Input type="number" id="upcomingInterval" defaultValue={1} className="w-20" />
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="upcomingMaxDays" className="text-sm">Maksimum hatırlatma günü:</Label>
+                                        <Input type="number" id="upcomingMaxDays" defaultValue={3} className="w-20" />
                                     </div>
                                 </div>
                                  <div className="space-y-4 mt-4 pt-4 border-t">
@@ -177,6 +185,10 @@ export default function SettingsPage() {
                                     <div className="flex items-center justify-between">
                                         <Label htmlFor="overdueInterval">Her X günde bir hatırlat:</Label>
                                         <Input type="number" id="overdueInterval" defaultValue={5} className="w-20" />
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="overdueMaxDays" className="text-sm">Maksimum hatırlatma günü:</Label>
+                                        <Input type="number" id="overdueMaxDays" defaultValue={15} className="w-20" />
                                     </div>
                                 </div>
                             </CardContent>
@@ -284,3 +296,5 @@ export default function SettingsPage() {
             </div>
         </div>
     );
+
+    
