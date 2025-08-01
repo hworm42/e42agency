@@ -23,6 +23,7 @@ type Brand = {
 type Payment = {
     description: string;
     amount: number;
+    date: string; // ISO date string
 };
 
 type PaymentData = { [key: string]: Payment[] };
@@ -35,15 +36,19 @@ const initialBrands: Brand[] = [
 ];
 
 const initialPaymentData: PaymentData = {
-    '1-2024-07': [{ description: "Tam Ödeme", amount: 15000 }],
-    '1-2024-06': [{ description: "Kısmi Ödeme", amount: 10000 }],
-    '1-2024-05': [{ description: "Kısmi Ödeme", amount: 7500 }],
+    '1-2024-07': [{ description: "Tam Ödeme", amount: 15000, date: '2024-07-05T10:00:00Z' }],
+    '1-2024-06': [{ description: "Kısmi Ödeme", amount: 10000, date: '2024-06-10T10:00:00Z' }],
+    '1-2024-05': [{ description: "Kısmi Ödeme", amount: 7500, date: '2024-05-15T10:00:00Z' }],
 };
 
 
 const formatCurrency = (amount: number, currency: string) => {
   return new Intl.NumberFormat('tr-TR', { style: 'currency', currency, minimumFractionDigits: 0 }).format(amount);
 };
+
+const formatDate = (dateString: string) => {
+    return format(new Date(dateString), 'dd.MM.yyyy');
+}
 
 
 export default function CariPage() {
@@ -107,7 +112,8 @@ export default function CariPage() {
     const { brand, month } = paymentContext;
     
     setPaymentData(prev => {
-        const newPayments = [...(prev[month.key] || []), { description, amount }];
+        const newPayment: Payment = { description, amount, date: new Date().toISOString() };
+        const newPayments = [...(prev[month.key] || []), newPayment];
         return { ...prev, [month.key]: newPayments };
     });
 
@@ -122,7 +128,8 @@ export default function CariPage() {
       if (remainingAmount > 0) {
           const monthKey = month.key;
           setPaymentData(prev => {
-              const newPayments = [...(prev[monthKey] || []), { description: "Tam Ödeme", amount: remainingAmount }];
+              const newPayment: Payment = { description: "Tam Ödeme", amount: remainingAmount, date: new Date().toISOString() };
+              const newPayments = [...(prev[monthKey] || []), newPayment];
               return { ...prev, [monthKey]: newPayments };
           });
           toast({
@@ -216,7 +223,7 @@ export default function CariPage() {
                                     </div>
                                     {month.payments.map((payment, pIndex) => (
                                         <div key={pIndex} className="flex justify-between items-center p-2 rounded bg-green-50 text-green-800">
-                                            <span>{payment.description}</span>
+                                            <span>{payment.description} ({formatDate(payment.date)})</span>
                                             <span className="font-mono font-semibold">-{formatCurrency(payment.amount, cariData.currency)}</span>
                                         </div>
                                     ))}

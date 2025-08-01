@@ -21,6 +21,7 @@ type HistoryPayment = {
     paid: number;
     currency: string;
     status: 'paid' | 'partial' | 'pending';
+    date: string; // ISO date string for payment
 };
 
 type HistoryMonth = {
@@ -39,16 +40,16 @@ const historyData: HistoryMonth[] = [
     {
         name: "Temmuz 2024",
         payments: [
-            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, paid: 10000, currency: 'TRY', status: 'partial' },
-            { id: 2, name: 'Modaevi.com', serviceName: 'Sosyal Medya Yönetimi', fee: 22500, paid: 22500, currency: 'TRY', status: 'paid' },
+            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, paid: 10000, currency: 'TRY', status: 'partial', date: '2024-07-10T00:00:00Z' },
+            { id: 2, name: 'Modaevi.com', serviceName: 'Sosyal Medya Yönetimi', fee: 22500, paid: 22500, currency: 'TRY', status: 'paid', date: '2024-07-01T00:00:00Z' },
         ]
     },
     {
         name: "Haziran 2024",
         payments: [
-            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, paid: 15000, currency: 'TRY', status: 'paid' },
-            { id: 3, name: 'Global Lojistik', serviceName: 'SEO Danışmanlığı', fee: 3200, paid: 0, currency: 'USD', status: 'pending' },
-            { id: 4, name: 'Lezzet Dünyası', serviceName: 'İçerik Pazarlaması', fee: 9800, paid: 9800, currency: 'TRY', status: 'paid' },
+            { id: 1, name: 'Teknoloji A.Ş.', serviceName: 'Google Ads Yönetimi', fee: 15000, paid: 15000, currency: 'TRY', status: 'paid', date: '2024-06-05T00:00:00Z' },
+            { id: 3, name: 'Global Lojistik', serviceName: 'SEO Danışmanlığı', fee: 3200, paid: 0, currency: 'USD', status: 'pending', date: '2024-06-15T00:00:00Z' },
+            { id: 4, name: 'Lezzet Dünyası', serviceName: 'İçerik Pazarlaması', fee: 9800, paid: 9800, currency: 'TRY', status: 'paid', date: '2024-06-20T00:00:00Z' },
         ]
     }
 ];
@@ -78,13 +79,13 @@ export default function HistoryPage() {
             ...month,
             payments: month.payments.filter(p => p.id === selectedId)
         })).filter(month => month.payments.length > 0);
-    }, [selectedBrandId, historyData]);
+    }, [selectedBrandId]);
 
     const handleExport = () => {
         if (filteredHistory.length === 0) return;
 
         let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += ["Ay", "Marka Adı", "Hizmet", "Tutar", "Ödenen", "Durum"].join(",") + "\r\n";
+        csvContent += ["Ay", "Marka Adı", "Hizmet", "Tutar", "Ödenen", "Durum", "Ödeme Tarihi"].join(",") + "\r\n";
 
         filteredHistory.forEach(month => {
             month.payments.forEach(payment => {
@@ -94,7 +95,8 @@ export default function HistoryPage() {
                     `"${payment.serviceName}"`,
                     `"${formatCurrency(payment.fee, payment.currency)}"`,
                     `"${formatCurrency(payment.paid, payment.currency)}"`,
-                    payment.status
+                    payment.status,
+                    new Date(payment.date).toLocaleDateString('tr-TR')
                 ].join(",");
                 csvContent += row + "\r\n";
             });
