@@ -202,12 +202,12 @@ export default function SettingsPage() {
                                 <div>
                                     <Label htmlFor="upcomingTemplate">Yaklaşan Ödeme Mail Şablonu</Label>
                                     <Textarea id="upcomingTemplate" rows={6} defaultValue="Merhaba {{marka_adi}} ekibi, Bu bir dostane hatırlatmadır. {{odeme_gunu}} tarihinde yapılması gereken {{tutar}} tutarındaki aylık hizmet bedeli ödemeniz yaklaşmaktadır." />
-                                    <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}`, `{'{{tutar}}'}`, `{'{{odeme_gunu}}'}`</p>
+                                    <p className="text-xs text-muted-foreground mt-2">Değişkenler: {`{{marka_adi}}`}, {`{{tutar}}`}, {`{{odeme_gunu}}`}</p>
                                 </div>
                                  <div>
                                     <Label htmlFor="overdueTemplate">Geciken Ödeme Mail Şablonu</Label>
                                     <Textarea id="overdueTemplate" rows={6} defaultValue="Merhaba {{marka_adi}} ekibi, Sistemlerimizi kontrol ettiğimizde, son ödeme tarihi {{gecikme_suresi}} gün geçmiş olan {{tutar}} tutarındaki ödemenizin henüz yapılmadığını fark ettik." />
-                                     <p className="text-xs text-muted-foreground mt-2">Değişkenler: `{'{{marka_adi}}'}`, `{'{{tutar}}'}`, `{'{{gecikme_suresi}}'}`</p>
+                                     <p className="text-xs text-muted-foreground mt-2">Değişkenler: {`{{marka_adi}}`}, {`{{tutar}}`}, {`{{gecikme_suresi}}`}</p>
                                 </div>
                             </CardContent>
                         </Card>
