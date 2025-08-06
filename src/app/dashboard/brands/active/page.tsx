@@ -173,8 +173,7 @@ export default function ActiveBrandsPage() {
         {processedBrands.map((brand) => {
             const status = getStatus(brand.calculatedPaid, brand.fee);
             return (
-                <AlertDialog key={brand.id}>
-                <Card className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
+                <Card key={brand.id} className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
                     <CardHeader>
                         <div className="flex justify-between items-start">
                             <div>
@@ -218,24 +217,6 @@ export default function ActiveBrandsPage() {
                         </div>
                     </CardFooter>
                 </Card>
-                <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Markayı Silmek Üzeresiniz</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                <div className="flex items-center gap-4 mt-4">
-                                    <AlertTriangle className="h-12 w-12 text-red-500"/>
-                                    <span>
-                                    Bu işlem geri alınamaz. {brand?.name} markasını ve ilişkili tüm verileri kalıcı olarak silmek istediğinizden emin misiniz?
-                                    </span>
-                                </div>
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>İptal</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => setBrandToDelete(brand)} className="bg-red-600 hover:bg-red-700">Evet, Sil</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
             )}
         )}
       </div>
@@ -345,3 +326,5 @@ export default function ActiveBrandsPage() {
     </div>
   );
 }
+
+    

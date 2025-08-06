@@ -99,42 +99,40 @@ export default function PassiveBrandsPage() {
     }
     
     const renderBrandCard = (brand: Brand, status: 'pending' | 'lost') => (
-        <AlertDialog key={brand.id}>
-            <Card className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
-                <CardHeader>
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <CardTitle className="text-lg">{brand.name}</CardTitle>
-                            <CardDescription>{brand.serviceName}</CardDescription>
-                        </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                                    <MoreVertical className="h-5 w-5" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleOpenFormModal('edit', brand)}><Edit className="mr-2 h-4 w-4"/>Düzenle</DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuLabel>Durumu Değiştir</DropdownMenuLabel>
-                                <DropdownMenuItem onClick={() => router.push('/dashboard/brands/active')}>Aktif Yap</DropdownMenuItem>
-                                {status === 'pending' && <DropdownMenuItem>Kaybedildi</DropdownMenuItem>}
-                                {status === 'lost' && <DropdownMenuItem>Beklemede</DropdownMenuItem>}
-                                <DropdownMenuSeparator />
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem className="text-red-600" onSelect={(e) => e.preventDefault()}>
-                                        <Trash2 className="mr-2 h-4 w-4"/>Sil
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+        <Card key={brand.id} className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <CardTitle className="text-lg">{brand.name}</CardTitle>
+                        <CardDescription>{brand.serviceName}</CardDescription>
                     </div>
-                </CardHeader>
-                <CardContent className="flex-grow">
-                    <p className="text-2xl font-bold my-2">{formatCurrency(brand.fee, brand.currency)}</p>
-                </CardContent>
-            </Card>
-            <AlertDialogContent>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                                <MoreVertical className="h-5 w-5" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleOpenFormModal('edit', brand)}><Edit className="mr-2 h-4 w-4"/>Düzenle</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuLabel>Durumu Değiştir</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => router.push('/dashboard/brands/active')}>Aktif Yap</DropdownMenuItem>
+                            {status === 'pending' && <DropdownMenuItem>Kaybedildi</DropdownMenuItem>}
+                            {status === 'lost' && <DropdownMenuItem>Beklemede</DropdownMenuItem>}
+                            <DropdownMenuSeparator />
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-red-600" onSelect={(e) => e.preventDefault()}>
+                                    <Trash2 className="mr-2 h-4 w-4"/>Sil
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                <p className="text-2xl font-bold my-2">{formatCurrency(brand.fee, brand.currency)}</p>
+            </CardContent>
+             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>Markayı Silmek Üzeresiniz</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -151,7 +149,7 @@ export default function PassiveBrandsPage() {
                     <AlertDialogAction onClick={() => setBrandToDelete({brand, status})} className="bg-red-600 hover:bg-red-700">Evet, Sil</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
-        </AlertDialog>
+        </Card>
     );
 
   return (
@@ -264,5 +262,4 @@ export default function PassiveBrandsPage() {
   );
 }
 
-
-      
+    
