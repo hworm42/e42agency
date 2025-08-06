@@ -100,7 +100,7 @@ export default function PassiveBrandsPage() {
     
     const renderBrandCard = (brand: Brand, status: 'pending' | 'lost') => (
       <AlertDialog>
-        <Card key={brand.id} className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
+        <Card className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
@@ -142,7 +142,7 @@ export default function PassiveBrandsPage() {
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-                <AlertDialogCancel>İptal</AlertDialogCancel>
+                <AlertDialogCancel onClick={() => setBrandToDelete(null)}>İptal</AlertDialogCancel>
                 <AlertDialogAction onClick={() => handleDeleteBrand()} className="bg-red-600 hover:bg-red-700">Evet, Sil</AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
@@ -169,12 +169,12 @@ export default function PassiveBrandsPage() {
         </TabsList>
         <TabsContent value="pending" className="mt-6">
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {pendingBrands.map(brand => renderBrandCard(brand, 'pending'))}
+                {pendingBrands.map(brand => React.cloneElement(renderBrandCard(brand, 'pending'), { key: brand.id }))}
            </div>
         </TabsContent>
         <TabsContent value="lost" className="mt-6">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {lostBrands.map(brand => renderBrandCard(brand, 'lost'))}
+                {lostBrands.map(brand => React.cloneElement(renderBrandCard(brand, 'lost'), { key: brand.id }))}
            </div>
         </TabsContent>
       </Tabs>
@@ -258,3 +258,6 @@ export default function PassiveBrandsPage() {
     </div>
   );
 }
+
+
+    
