@@ -99,6 +99,7 @@ export default function PassiveBrandsPage() {
     }
     
     const renderBrandCard = (brand: Brand, status: 'pending' | 'lost') => (
+      <AlertDialog>
         <Card key={brand.id} className="shadow-sm border-l-4 flex flex-col transition hover:shadow-lg" style={{ borderColor: brand.color }}>
             <CardHeader>
                 <div className="flex justify-between items-start">
@@ -120,7 +121,7 @@ export default function PassiveBrandsPage() {
                             {status === 'pending' && <DropdownMenuItem>Kaybedildi</DropdownMenuItem>}
                             {status === 'lost' && <DropdownMenuItem>Beklemede</DropdownMenuItem>}
                             <DropdownMenuSeparator />
-                            <AlertDialogTrigger asChild>
+                             <AlertDialogTrigger asChild>
                                 <DropdownMenuItem className="text-red-600" onSelect={(e) => e.preventDefault()}>
                                     <Trash2 className="mr-2 h-4 w-4"/>Sil
                                 </DropdownMenuItem>
@@ -132,24 +133,20 @@ export default function PassiveBrandsPage() {
             <CardContent className="flex-grow">
                 <p className="text-2xl font-bold my-2">{formatCurrency(brand.fee, brand.currency)}</p>
             </CardContent>
-             <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Markayı Silmek Üzeresiniz</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        <div className="flex items-center gap-4 mt-4">
-                            <AlertTriangle className="h-12 w-12 text-red-500"/>
-                            <span>
-                                Bu işlem geri alınamaz. {brand.name} markasını ve ilişkili tüm verileri kalıcı olarak silmek istediğinizden emin misiniz?
-                            </span>
-                        </div>
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>İptal</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => setBrandToDelete({brand, status})} className="bg-red-600 hover:bg-red-700">Evet, Sil</AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
         </Card>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Onaylıyor musunuz?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Bu eylem geri alınamaz. "{brand.name}" markasını silmek istediğinizden emin misiniz?
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>İptal</AlertDialogCancel>
+                <AlertDialogAction onClick={() => handleDeleteBrand()} className="bg-red-600 hover:bg-red-700">Evet, Sil</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     );
 
   return (
@@ -261,5 +258,3 @@ export default function PassiveBrandsPage() {
     </div>
   );
 }
-
-    
